@@ -352,3 +352,25 @@ export function unresolvedReallocation(subs: Submission[], comps: Competition[],
       !comps.find((c) => c.id === (x.data as { cancelledCompId: ID }).cancelledCompId)?.reallocatedAt,
   );
 }
+
+/**
+ * Why a submission can't be approved as it stands, or null if it can. Guards the "club totals
+ * exactly 100" rule against stale splits: a weights split saved before the club's competitions
+ * changed, or a new comp while a cancelled comp's points are still unallocated.
+ */
+export function approvalBlocker(sub: Submission, comps: Competition[]): string | null {
+  const d = sub.data;
+  if (d.kind === "allocation" || d.kind === "reallocation") {
+    if (d.kind === "reallocation" && comps.find((c) => c.id === d.cancelledCompId)?.reallocatedAt) return "These points were already reallocated.";
+    const now = countedComps(comps, d.clubId).map((c) => c.id).sort();
+    const keys = Object.keys(d.weights).sort();
+    const total = Object.values(d.weights).reduce((s, w) => s + w, 0);
+    if (JSON.stringify(now) !== JSON.stringify(keys) || total !== CLUB_TOTAL)
+      return "The club's competitions changed after this split was made, so it no longer adds up to 100. Return it so the secretary can redo the split.";
+  }
+  if (d.kind === "comp_create") {
+    const stuck = comps.find((c) => c.clubId === d.comp.clubId && c.status === "cancelled" && c.weight100 > 0 && !c.reallocatedAt);
+    if (stuck) return `${stuck.name}'s points still need reallocating. Approve or return that reallocation first.`;
+  }
+  return null;
+}

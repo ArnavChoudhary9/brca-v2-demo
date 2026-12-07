@@ -5,7 +5,7 @@ import assert from "node:assert/strict";
 import { useDemo } from "@/store";
 import { CLUB_TOTAL, clubStandings } from "@/lib/scoring";
 import { can } from "@/lib/can";
-import { ageOf, makeRoom, maxNewWeight, overridable, previewImpact, scaleTo, verifySnapshotChain } from "@/lib/workflow";
+import { ageOf, approvalBlocker, makeRoom, maxNewWeight, overridable, previewImpact, scaleTo, verifySnapshotChain } from "@/lib/workflow";
 import { DEMO_NOW_MS } from "@/lib/clock";
 import { ist } from "@/lib/clock";
 import { pts } from "@/lib/format";
@@ -88,6 +88,25 @@ as("u-dgsec");
 const before = sub("sub-pfc-allocation").status;
 st().override("sub-pfc-allocation", "nope");
 ok(sub("sub-pfc-allocation").status === before, "DGSec cannot override");
+
+// Guard: a new comp can't be approved while a cancelled comp's points are unallocated
+as("u-dramatics");
+const dId = st().saveCompetition("dramatics", { ...input, name: "Improv Jam", weight100: 1000 }, true);
+as("u-gsec");
+st().decide(dId, "approve");
+ok(sub(dId).status === "pending" && st().competitions.find((c) => c.name === "Improv Jam")!.status === "draft", "Dramatics new comp blocked until Mime is reallocated");
+st().decide(dId, "return", "Wait until the Mime split is approved.");
+
+// Guard: a stale allocation can't push PFC past 100
+as("u-pfc");
+const pId = st().saveCompetition("pfc", { ...input, name: "Reel Making", weight100: 1000 }, true);
+as("u-gsec");
+st().decide(pId, "approve");
+ok(approvalBlocker(sub("sub-pfc-allocation"), st().competitions) !== null, "old PFC allocation is now stale");
+st().decide("sub-pfc-allocation", "approve");
+ok(sub("sub-pfc-allocation").status === "pending", "stale PFC allocation not approved");
+ok(st().competitions.filter((c) => c.clubId === "pfc" && c.status !== "draft").reduce((t, c) => t + c.weight100, 0) === CLUB_TOTAL, "PFC still 100");
+st().decide("sub-pfc-allocation", "return", "Redo the split now that Reel Making exists.");
 
 // Flow 6: Mime reallocation draft → submit → approve (Option A)
 as("u-dramatics");

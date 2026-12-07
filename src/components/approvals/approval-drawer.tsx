@@ -13,7 +13,7 @@ import { ImpactPreview } from "./impact-preview";
 import { ApprovalTimeline } from "./approval-timeline";
 import { SubmissionBadges } from "./submission-bits";
 import { can } from "@/lib/can";
-import { overridable, previewImpact } from "@/lib/workflow";
+import { approvalBlocker, overridable, previewImpact } from "@/lib/workflow";
 import { useCurrentUser, useDemo } from "@/store";
 import type { Submission } from "@/types";
 
@@ -44,11 +44,12 @@ function Body({ sub, onClose }: { sub: Submission; onClose: () => void }) {
 
   const author = users.find((u) => u.id === sub.submittedBy);
   const canDecide = can(user, "submission.decide") && sub.status === "pending";
-  const canOverride = can(user, "approval.override") && overridable(sub);
+  const blocker = approvalBlocker(sub, competitions);
+  const canOverride = can(user, "approval.override") && overridable(sub) && !blocker;
   const dgsecDecision = sub.decisions.findLast((d) => d.role === "dgsec");
   const affectsStandings = ["results", "correction", "allocation", "reallocation", "comp_create"].includes(sub.kind);
   const impact =
-    affectsStandings && (sub.status === "pending" || canOverride)
+    affectsStandings && !blocker && (sub.status === "pending" || canOverride)
       ? previewImpact({ competitions, results }, sub, { clubIds: clubs.map((c) => c.id), hostelIds: hostels.map((h) => h.id), share })
       : null;
 
@@ -109,7 +110,7 @@ function Body({ sub, onClose }: { sub: Submission; onClose: () => void }) {
           <ApprovalTimeline sub={sub} />
         </section>
 
-        {(canDecide || canOverride) && (
+        {(canDecide || canOverride || (blocker && overridable(sub) && can(user, "approval.override"))) && (
           <section className="space-y-3 rounded-xl border bg-muted/30 p-3">
             {mode && (
               <div>
@@ -120,11 +121,14 @@ function Body({ sub, onClose }: { sub: Submission; onClose: () => void }) {
                 <p className="mt-1 text-xs text-muted-foreground">Sent to the secretary{mode === "override" ? " and DGSec" : ""}, and kept in the audit log.</p>
               </div>
             )}
+            {blocker && (canDecide || overridable(sub)) && <p className="rounded-lg border border-amber/60 bg-amber/10 p-2.5 text-sm">{blocker}</p>}
             {canDecide && !mode && (
               <div className="flex flex-wrap gap-2">
-                <Button onClick={() => act("approve")} className="bg-emerald-600 text-white hover:bg-emerald-700">
-                  <Check /> Approve
-                </Button>
+                {!blocker && (
+                  <Button onClick={() => act("approve")} className="bg-emerald-600 text-white hover:bg-emerald-700">
+                    <Check /> Approve
+                  </Button>
+                )}
                 <Button variant="outline" onClick={() => setMode("return")}>
                   <CornerUpLeft /> Return for changes
                 </Button>

@@ -24,6 +24,7 @@ import {
   makeRoom,
   nextSnapshot,
   overridable,
+  approvalBlocker,
   resultsDiffRows,
   statusAfterClosing,
   weightRows,
@@ -271,6 +272,7 @@ export function decide(s: DemoState, id: ID, action: Exclude<DecisionAction, "ov
   const sub = s.submissions.find((x) => x.id === id);
   const user = me(s);
   if (!sub || !user || sub.status !== "pending") return;
+  if (action === "approve" && approvalBlocker(sub, current(s).competitions)) return;
   const verb = action === "approve" ? "approved" : action === "reject" ? "rejected" : "returned for changes";
   const at = emit(
     s,
@@ -301,6 +303,7 @@ export function override(s: DemoState, id: ID, reason: string) {
   const sub = s.submissions.find((x) => x.id === id);
   const user = me(s);
   if (!sub || !user || user.role !== "gsec" || !overridable(sub)) return;
+  if (approvalBlocker(sub, current(s).competitions)) return;
   const at = emit(
     s,
     { action: "submission.override", resourceType: "submission", resourceId: id, summary: `GSec overrode DGSec and approved: ${sub.title}`, before: "rejected", after: "approved" },
