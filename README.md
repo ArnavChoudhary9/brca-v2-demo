@@ -1,0 +1,34 @@
+# BRCA Portal: clickable prototype
+
+Frontend-only prototype of the BRCA (IIT Delhi) portal. All data is mock and lives in the browser
+(localStorage). See [KT-prototype.md](KT-prototype.md) for the brief and [PLAN.md](PLAN.md) for the build plan.
+
+## Run
+
+```bash
+npm install
+npm run dev      # http://localhost:3000
+npm run smoke    # fixture + scoring checks
+npm run build    # production build
+```
+
+## Using the demo
+
+- **Role switcher** (top right): become any of ~25 mock people (GSec, Finance A/B, club secys…).
+- **Reset demo data**: same menu; restores all fixtures.
+- The app always runs at a fixed demo time: **7 Dec 2026, 6:00 PM IST**.
+
+## Deploy
+
+Push to GitHub and import the repo in Vercel (framework: Next.js, no env vars).
+
+## Where things live
+
+| Path | What |
+|---|---|
+| `src/mock/` | Typed fixtures (KT §7) |
+| `src/store/` | Zustand demo store (persisted), actions emit audit + notifications |
+| `src/lib/can.ts` | Permission table used by sidebar, buttons and route guards |
+| `src/lib/scoring.ts` | Points ×100 integer maths, shared ranks, reallocation |
+| `src/lib/routes.ts` | Sitemap registry (nav, guards, phase placeholders) |
+| `src/app/` | Pages (Next App Router) |

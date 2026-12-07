@@ -1,0 +1,226 @@
+"use client";
+
+// Demo store: seeded from fixtures, persisted to localStorage, shared by every role.
+// Every mutating action goes through `emit()`, which advances the demo clock and writes an
+// audit entry (and, where relevant, notifications), so other roles see the effects.
+
+import { create } from "zustand";
+import { persist, createJSONStorage } from "zustand/middleware";
+import { immer } from "zustand/middleware/immer";
+import { toast } from "sonner";
+import { createSeed, PUBLIC_USER_ID, type DemoData } from "@/mock";
+import { demoNow } from "@/lib/clock";
+import type { AuditEntry, ID, Notification, NotificationKind, Role, User } from "@/types";
+
+/** Bump whenever fixtures change so stale localStorage is replaced. */
+export const FIXTURE_VERSION = 1;
+const STORAGE_KEY = "brca-demo";
+
+export interface AuditInput {
+  action: string;
+  resourceType: string;
+  resourceId: ID;
+  summary: string;
+  before?: string;
+  after?: string;
+}
+
+export interface NotifyInput {
+  userIds: ID[];
+  kind: NotificationKind;
+  title: string;
+  body: string;
+  href?: string;
+}
+
+interface Meta {
+  currentUserId: ID;
+  tick: number; // demo clock: each action advances 2 minutes
+  seq: number; // id counter for new records
+}
+
+export interface DemoState extends DemoData, Meta {
+  hydrated: boolean;
+
+  // session
+  setCurrentUser: (id: ID) => void;
+  resetDemo: () => void;
+
+  // notifications
+  markNotificationRead: (id: ID) => void;
+  markAllRead: () => void;
+
+  // account
+  linkLogin: (provider: "kerberos" | "google") => void;
+  addPasskey: (label: string) => void;
+}
+
+function seedState(): DemoData & Meta {
+  return { ...createSeed(), currentUserId: PUBLIC_USER_ID, tick: 0, seq: 1 };
+}
+
+export const useDemo = create<DemoState>()(
+  persist(
+    immer((set, get) => {
+      /** Advance the clock, write audit + notifications. Call inside `set` with the draft. */
+      const emit = (
+        s: DemoState,
+        audit: AuditInput | null,
+        notify: NotifyInput[] = [],
+      ) => {
+        s.tick += 1;
+        const at = new Date(demoNow(s.tick)).toISOString();
+        const actor = s.users.find((u) => u.id === s.currentUserId);
+        if (audit) {
+          const open = s.logBlocks[s.logBlocks.length - 1];
+          const entry: AuditEntry = {
+            id: `aud-${open.no}-${open.entryCount + 1}-${s.seq++}`,
+            at,
+            actorId: s.currentUserId,
+            role: (actor?.role ?? "public") as Role,
+            blockNo: open.no,
+            ...audit,
+          };
+          s.auditEntries.push(entry);
+          open.entryCount += 1;
+        }
+        for (const n of notify) {
+          for (const userId of n.userIds) {
+            const note: Notification = {
+              id: `n-new-${s.seq++}`,
+              userId,
+              kind: n.kind,
+              title: n.title,
+              body: n.body,
+              href: n.href,
+              at,
+              read: false,
+            };
+            s.notifications.unshift(note);
+          }
+        }
+        return at;
+      };
+      void get;
+
+      return {
+        ...seedState(),
+        hydrated: false,
+
+        setCurrentUser: (id) =>
+          set((s) => {
+            s.currentUserId = id;
+          }),
+
+        resetDemo: () => {
+          set((s) => {
+            Object.assign(s, seedState());
+          });
+          toast.success("Demo data reset", { description: "All fixtures restored. You are now a public visitor." });
+        },
+
+        markNotificationRead: (id) =>
+          set((s) => {
+            const n = s.notifications.find((x) => x.id === id);
+            if (n) n.read = true;
+          }),
+
+        markAllRead: () =>
+          set((s) => {
+            for (const n of s.notifications) if (n.userId === s.currentUserId) n.read = true;
+          }),
+
+        linkLogin: (provider) => {
+          set((s) => {
+            const u = s.users.find((x) => x.id === s.currentUserId);
+            if (!u) return;
+            u.linkedLogins[provider] = true;
+            emit(
+              s,
+              {
+                action: "account.link",
+                resourceType: "user",
+                resourceId: u.id,
+                summary: `Linked ${provider === "google" ? "Google" : "Kerberos"} login`,
+              },
+              [
+                {
+                  userIds: [u.id],
+                  kind: "security",
+                  title: `${provider === "google" ? "Google" : "Kerberos"} login linked`,
+                  body: "You can now sign in with either account.",
+                  href: "/me",
+                },
+              ],
+            );
+          });
+          toast.success(`${provider === "google" ? "Google" : "Kerberos"} account linked`);
+        },
+
+        addPasskey: (label) => {
+          set((s) => {
+            const u = s.users.find((x) => x.id === s.currentUserId);
+            if (!u) return;
+            const at = emit(
+              s,
+              { action: "mfa.passkey_add", resourceType: "user", resourceId: u.id, summary: `Added passkey "${label}"` },
+              [
+                {
+                  userIds: [u.id],
+                  kind: "security",
+                  title: "Passkey added",
+                  body: `"${label}" can now be used to sign in.`,
+                  href: "/me",
+                },
+              ],
+            );
+            u.passkeys.push({ id: `pk-${s.seq++}`, label, addedAt: at });
+            u.mfa = "passkey";
+          });
+          toast.success("Passkey set up", { description: "You'll be asked for it on sensitive actions." });
+        },
+      };
+    }),
+    {
+      name: STORAGE_KEY,
+      version: FIXTURE_VERSION,
+      storage: createJSONStorage(() => localStorage),
+      skipHydration: true,
+      partialize: (s) => {
+        // eslint-disable-next-line @typescript-eslint/no-unused-vars
+        const { hydrated, ...rest } = s;
+        return Object.fromEntries(Object.entries(rest).filter(([, v]) => typeof v !== "function"));
+      },
+      // Any version mismatch: throw away the old copy and start from fresh fixtures.
+      migrate: () => seedState() as unknown as DemoState,
+    },
+  ),
+);
+
+// ───────────────────────── Selectors ─────────────────────────
+
+export const PUBLIC_VISITOR: User = {
+  id: PUBLIC_USER_ID,
+  name: "Public visitor",
+  role: "public",
+  email: "",
+  linkedLogins: { kerberos: false, google: false },
+  mfa: "none",
+  passkeys: [],
+};
+
+export function useCurrentUser(): User {
+  return useDemo((s) => s.users.find((u) => u.id === s.currentUserId)) ?? PUBLIC_VISITOR;
+}
+
+export function useNow(): number {
+  return demoNow(useDemo((s) => s.tick));
+}
+
+export function useUnreadCount(): number {
+  return useDemo((s) => s.notifications.filter((n) => n.userId === s.currentUserId && !n.read).length);
+}
+
+export function useHydrated(): boolean {
+  return useDemo((s) => s.hydrated);
+}

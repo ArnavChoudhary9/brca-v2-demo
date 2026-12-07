@@ -1,0 +1,142 @@
+@import "tailwindcss";
+@import "tw-animate-css";
+@import "shadcn/tailwind.css";
+
+@custom-variant dark (&:is(.dark *));
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --font-sans: var(--font-public-sans);
+  --font-serif: var(--font-eb-garamond);
+  --font-heading: var(--font-public-sans);
+  --color-amber: var(--amber);
+  --color-bronze: var(--bronze);
+  --color-plum: var(--plum);
+  --color-sidebar-ring: var(--sidebar-ring);
+  --color-sidebar-border: var(--sidebar-border);
+  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+  --color-sidebar-accent: var(--sidebar-accent);
+  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+  --color-sidebar-primary: var(--sidebar-primary);
+  --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-sidebar: var(--sidebar);
+  --color-chart-5: var(--chart-5);
+  --color-chart-4: var(--chart-4);
+  --color-chart-3: var(--chart-3);
+  --color-chart-2: var(--chart-2);
+  --color-chart-1: var(--chart-1);
+  --color-ring: var(--ring);
+  --color-input: var(--input);
+  --color-border: var(--border);
+  --color-destructive: var(--destructive);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-accent: var(--accent);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-muted: var(--muted);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-secondary: var(--secondary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-primary: var(--primary);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-popover: var(--popover);
+  --color-card-foreground: var(--card-foreground);
+  --color-card: var(--card);
+  --radius-sm: calc(var(--radius) * 0.6);
+  --radius-md: calc(var(--radius) * 0.8);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) * 1.4);
+  --radius-2xl: calc(var(--radius) * 1.8);
+  --radius-3xl: calc(var(--radius) * 2.2);
+  --radius-4xl: calc(var(--radius) * 2.6);
+}
+
+:root {
+  --background: #F7F4EE;
+  --foreground: #1F1629;
+  --card: #FFFFFF;
+  --card-foreground: #1F1629;
+  --popover: #FFFFFF;
+  --popover-foreground: #1F1629;
+  --primary: #2B1B3D;
+  --primary-foreground: #F7F4EE;
+  --secondary: #EFE6D8;
+  --secondary-foreground: #6E400C;
+  --muted: #EEEAE2;
+  --muted-foreground: #6B6275;
+  --accent: #F6E3BF;
+  --accent-foreground: #2B1B3D;
+  --destructive: #C2362F;
+  --border: #E2DCD1;
+  --input: #DCD5C8;
+  --ring: #E8A33D;
+  --amber: #E8A33D;
+  --bronze: #9A5B12;
+  --plum: #2B1B3D;
+  --chart-1: #2B1B3D;
+  --chart-2: #E8A33D;
+  --chart-3: #9A5B12;
+  --chart-4: #6D5A8A;
+  --chart-5: #C98A2E;
+  --radius: 0.625rem;
+  --sidebar: #FBF9F5;
+  --sidebar-foreground: #2B1B3D;
+  --sidebar-primary: #2B1B3D;
+  --sidebar-primary-foreground: #F7F4EE;
+  --sidebar-accent: #F1E9DC;
+  --sidebar-accent-foreground: #2B1B3D;
+  --sidebar-border: #E2DCD1;
+  --sidebar-ring: #E8A33D;
+}
+
+.dark {
+  --background: #15101C;
+  --foreground: #F1ECE4;
+  --card: #1E1728;
+  --card-foreground: #F1ECE4;
+  --popover: #1E1728;
+  --popover-foreground: #F1ECE4;
+  --primary: #E8A33D;
+  --primary-foreground: #1F1629;
+  --secondary: #2C2236;
+  --secondary-foreground: #F0C27A;
+  --muted: #271F31;
+  --muted-foreground: #A79CB3;
+  --accent: #3A2C4A;
+  --accent-foreground: #F1ECE4;
+  --destructive: #E5574F;
+  --border: #33293F;
+  --input: #3A2F47;
+  --ring: #E8A33D;
+  --amber: #E8A33D;
+  --bronze: #D08A3A;
+  --plum: #2B1B3D;
+  --chart-1: #B9A3D6;
+  --chart-2: #E8A33D;
+  --chart-3: #D08A3A;
+  --chart-4: #8C77AA;
+  --chart-5: #F0C27A;
+  --sidebar: #1A1422;
+  --sidebar-foreground: #F1ECE4;
+  --sidebar-primary: #E8A33D;
+  --sidebar-primary-foreground: #1F1629;
+  --sidebar-accent: #2C2236;
+  --sidebar-accent-foreground: #F1ECE4;
+  --sidebar-border: #33293F;
+  --sidebar-ring: #E8A33D;
+}
+
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+  body {
+    @apply bg-background text-foreground;
+  }
+  button:not(:disabled), [role="button"]:not(:disabled) {
+    cursor: pointer;
+  }
+  html {
+    @apply font-sans;
+  }
+}
