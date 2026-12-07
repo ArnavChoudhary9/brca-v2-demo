@@ -119,6 +119,7 @@ export interface Competition {
   cancelledAt?: ISODate;
   cancelReason?: string;
   reallocationDueAt?: ISODate; // default split applies at this time
+  reallocatedAt?: ISODate; // when the cancelled comp's points were split
 }
 
 export interface ResultEntry {
@@ -208,6 +209,8 @@ export interface Submission {
   reminderSentAt?: ISODate; // 48 h reminder
   escalatedAt?: ISODate; // 96 h escalation
   overriddenByGsec?: boolean;
+  /** Comp status to restore if a results submission is withdrawn, rejected or returned. */
+  restoreStatus?: CompStatus;
 }
 
 // ───────────────────────── Money ─────────────────────────

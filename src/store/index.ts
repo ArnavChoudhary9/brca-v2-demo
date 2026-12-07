@@ -10,10 +10,11 @@ import { immer } from "zustand/middleware/immer";
 import { toast } from "sonner";
 import { createSeed, PUBLIC_USER_ID, type DemoData } from "@/mock";
 import { demoNow } from "@/lib/clock";
-import type { AuditEntry, ID, Notification, NotificationKind, Role, User } from "@/types";
+import type { AuditEntry, ID, Notification, NotificationKind, ResultEntry, Role, User } from "@/types";
+import * as wf from "./workflow";
 
 /** Bump whenever fixtures change so stale localStorage is replaced. */
-export const FIXTURE_VERSION = 1;
+export const FIXTURE_VERSION = 2;
 const STORAGE_KEY = "brca-demo";
 
 export interface AuditInput {
@@ -53,54 +54,65 @@ export interface DemoState extends DemoData, Meta {
   // account
   linkLogin: (provider: "kerberos" | "google") => void;
   addPasskey: (label: string) => void;
+
+  // approvals workflow (see ./workflow.ts for the lifecycle table)
+  saveCompetition: (clubId: ID, input: wf.CompInput, submit: boolean, compId?: ID) => ID;
+  submitResults: (compId: ID, entries: ResultEntry[]) => ID | null;
+  cancelCompetition: (compId: ID, reason: string, weights: Record<ID, number>, submit: boolean) => ID | null;
+  saveAllocation: (clubId: ID, weights: Record<ID, number>, submit: boolean, subId?: ID) => ID;
+  withdrawSubmission: (id: ID) => void;
+  resubmit: (id: ID) => void;
+  decide: (id: ID, action: "approve" | "reject" | "return", reason?: string) => void;
+  override: (id: ID, reason: string) => void;
 }
 
 function seedState(): DemoData & Meta {
   return { ...createSeed(), currentUserId: PUBLIC_USER_ID, tick: 0, seq: 1 };
 }
 
+/** Advance the demo clock, write an audit entry and notifications. Call inside `set` with the draft. */
+export function emit(
+  s: DemoState,
+  audit: AuditInput | null,
+  notify: NotifyInput[] = [],
+) : string {
+  s.tick += 1;
+  const at = new Date(demoNow(s.tick)).toISOString();
+  const actor = s.users.find((u) => u.id === s.currentUserId);
+  if (audit) {
+    const open = s.logBlocks[s.logBlocks.length - 1];
+    const entry: AuditEntry = {
+      id: `aud-${open.no}-${open.entryCount + 1}-${s.seq++}`,
+      at,
+      actorId: s.currentUserId,
+      role: (actor?.role ?? "public") as Role,
+      blockNo: open.no,
+      ...audit,
+    };
+    s.auditEntries.push(entry);
+    open.entryCount += 1;
+  }
+  for (const n of notify) {
+    for (const userId of n.userIds) {
+      const note: Notification = {
+        id: `n-new-${s.seq++}`,
+        userId,
+        kind: n.kind,
+        title: n.title,
+        body: n.body,
+        href: n.href,
+        at,
+        read: false,
+      };
+      s.notifications.unshift(note);
+    }
+  }
+  return at;
+}
+
 export const useDemo = create<DemoState>()(
   persist(
     immer((set, get) => {
-      /** Advance the clock, write audit + notifications. Call inside `set` with the draft. */
-      const emit = (
-        s: DemoState,
-        audit: AuditInput | null,
-        notify: NotifyInput[] = [],
-      ) => {
-        s.tick += 1;
-        const at = new Date(demoNow(s.tick)).toISOString();
-        const actor = s.users.find((u) => u.id === s.currentUserId);
-        if (audit) {
-          const open = s.logBlocks[s.logBlocks.length - 1];
-          const entry: AuditEntry = {
-            id: `aud-${open.no}-${open.entryCount + 1}-${s.seq++}`,
-            at,
-            actorId: s.currentUserId,
-            role: (actor?.role ?? "public") as Role,
-            blockNo: open.no,
-            ...audit,
-          };
-          s.auditEntries.push(entry);
-          open.entryCount += 1;
-        }
-        for (const n of notify) {
-          for (const userId of n.userIds) {
-            const note: Notification = {
-              id: `n-new-${s.seq++}`,
-              userId,
-              kind: n.kind,
-              title: n.title,
-              body: n.body,
-              href: n.href,
-              at,
-              read: false,
-            };
-            s.notifications.unshift(note);
-          }
-        }
-        return at;
-      };
       void get;
 
       return {
@@ -156,6 +168,39 @@ export const useDemo = create<DemoState>()(
           });
           toast.success(`${provider === "google" ? "Google" : "Kerberos"} account linked`);
         },
+
+        saveCompetition: (clubId, input, submit, compId) => {
+          let id = "";
+          set((s) => {
+            id = wf.saveCompetition(s, clubId, input, submit, compId);
+          });
+          return id;
+        },
+        submitResults: (compId, entries) => {
+          let id: ID | null = null;
+          set((s) => {
+            id = wf.submitResults(s, compId, entries);
+          });
+          return id;
+        },
+        cancelCompetition: (compId, reason, weights, submit) => {
+          let id: ID | null = null;
+          set((s) => {
+            id = wf.cancelCompetition(s, compId, reason, weights, submit);
+          });
+          return id;
+        },
+        saveAllocation: (clubId, weights, submit, subId) => {
+          let id = "";
+          set((s) => {
+            id = wf.saveAllocation(s, clubId, weights, submit, subId);
+          });
+          return id;
+        },
+        withdrawSubmission: (id) => set((s) => wf.withdrawSubmission(s, id)),
+        resubmit: (id) => set((s) => wf.resubmit(s, id)),
+        decide: (id, action, reason) => set((s) => wf.decide(s, id, action, reason)),
+        override: (id, reason) => set((s) => wf.override(s, id, reason)),
 
         addPasskey: (label) => {
           set((s) => {

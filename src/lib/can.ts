@@ -34,6 +34,7 @@ export type Action =
   // leadership
   | "approvals.view"
   | "approval.decide"
+  | "submission.decide"
   | "approval.override"
   | "bill.approve.leadership"
   | "bill.approve.fic"
@@ -73,6 +74,9 @@ const LEADERSHIP: Action[] = [
   "tenures.view",
   "inventory.view",
 ];
+
+/** Only GSec and DGSec decide secretaries' submissions; FIC oversees bills. */
+const DECIDERS: Action[] = ["submission.decide"];
 
 const TABLE: Record<Role, Action[]> = {
   public: [],
@@ -130,8 +134,8 @@ const TABLE: Record<Role, Action[]> = {
     "approvals.view",
     "notes.use",
   ],
-  dgsec: LEADERSHIP,
-  gsec: [...LEADERSHIP, "approval.override", "tenures.manage", "correction.make"],
+  dgsec: [...LEADERSHIP, ...DECIDERS],
+  gsec: [...LEADERSHIP, ...DECIDERS, "approval.override", "tenures.manage", "correction.make"],
   fic: [
     ...LEADERSHIP,
     "bill.approve.fic",

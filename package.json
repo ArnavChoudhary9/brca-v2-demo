@@ -7,7 +7,7 @@
     "build": "next build",
     "start": "next start",
     "lint": "eslint",
-    "smoke": "tsx scripts/smoke.ts"
+    "smoke": "tsx scripts/smoke.ts && tsx scripts/smoke-workflow.ts"
   },
   "dependencies": {
     "@tanstack/react-query": "^5.108.6",
