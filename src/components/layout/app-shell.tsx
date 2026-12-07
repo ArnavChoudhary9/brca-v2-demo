@@ -1,9 +1,13 @@
 "use client";
 
+import Link from "next/link";
 import { TopBar } from "./top-bar";
+import { ROUTES } from "@/lib/routes";
 import { NavList } from "./nav-list";
 import { PageSkeleton } from "@/components/shared/skeletons";
 import { useCurrentUser, useHydrated } from "@/store";
+
+const EXPLORE = ROUTES.filter((r) => r.section === "explore" && r.nav);
 
 export function AppShell({ children }: { children: React.ReactNode }) {
   const hydrated = useHydrated();
@@ -23,7 +27,14 @@ export function AppShell({ children }: { children: React.ReactNode }) {
           {hydrated ? children : <PageSkeleton />}
         </main>
       </div>
-      <footer className="border-t px-4 py-4 text-center text-xs text-muted-foreground">
+      <footer className="border-t px-4 py-5 text-center text-xs text-muted-foreground">
+        <nav aria-label="Explore" className="mb-3 flex flex-wrap justify-center gap-x-4 gap-y-1.5">
+          {EXPLORE.map((r) => (
+            <Link key={r.pattern} href={r.pattern} className="hover:text-foreground hover:underline">
+              {r.label}
+            </Link>
+          ))}
+        </nav>
         Board for Recreation and Creative Activities, IIT Delhi · <span className="font-medium">Clickable prototype</span>: all data is mock and stays in your browser.
       </footer>
     </div>

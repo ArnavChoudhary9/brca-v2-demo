@@ -31,4 +31,7 @@ Push to GitHub and import the repo in Vercel (framework: Next.js, no env vars).
 | `src/lib/can.ts` | Permission table used by sidebar, buttons and route guards |
 | `src/lib/scoring.ts` | Points ×100 integer maths, shared ranks, reallocation |
 | `src/lib/routes.ts` | Sitemap registry (nav, guards, phase placeholders) |
+| `src/lib/comp.ts` | Public competition helpers (date windows, result rows) |
+| `src/components/shared/` | Badges, guards, markdown (react-markdown + remark-gfm), rank, empty/missing states |
+| `src/components/public/` | Competition card, standings tabs, trophy chart (recharts), filters |
 | `src/app/` | Pages (Next App Router) |
