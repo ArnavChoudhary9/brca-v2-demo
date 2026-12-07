@@ -34,7 +34,7 @@ export function holderOf(user: Pick<User, "role" | "clubId" | "hostelId" | "id">
 
 export function holderLabel(h: Holder, org: { clubs: Club[]; hostels: Hostel[]; users: User[] }): string {
   if (h.type === "store") return "BRCA Store";
-  if (h.type === "club") return `${org.clubs.find((c) => c.id === h.id)?.name ?? h.id} Club`;
+  if (h.type === "club") return org.clubs.find((c) => c.id === h.id)?.name ?? h.id ?? "";
   if (h.type === "hostel") return org.hostels.find((x) => x.id === h.id)?.name ?? h.id ?? "";
   return org.users.find((u) => u.id === h.id)?.name ?? h.id ?? "";
 }

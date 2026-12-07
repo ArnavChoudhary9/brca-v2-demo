@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
-import { Suspense, useState } from "react";
+import { Suspense, useMemo, useState } from "react";
 import { toast } from "sonner";
 import { FileUp, Plus, Route, Save, Send, Sparkles, Store, Trash2, UserRound } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -75,7 +75,8 @@ function Form({ user, bill }: { user: User; bill?: Bill }) {
   const cfg = useDemo((s) => s.config);
   const budgets = useDemo((s) => s.budgets);
   const bills = useDemo((s) => s.bills);
-  const comps = useDemo((s) => s.competitions.filter((c) => c.clubId === user.clubId && c.status !== "draft"));
+  const competitions = useDemo((s) => s.competitions);
+  const comps = useMemo(() => competitions.filter((c) => c.clubId === user.clubId && c.status !== "draft"), [competitions, user.clubId]);
 
   const [title, setTitle] = useState(bill?.title ?? "");
   const [compId, setCompId] = useState(bill?.compId ?? "none");
@@ -92,7 +93,7 @@ function Form({ user, bill }: { user: User; bill?: Bill }) {
 
   const items = rows.map((r) => ({ desc: r.desc.trim(), qty: Math.max(0, Math.floor(Number(r.qty) || 0)), unitPrice: Math.max(0, Math.round(Number(r.unitPrice) || 0)) }));
   const amount = items.reduce((t, i) => t + i.qty * i.unitPrice, 0);
-  const remaining = budgetSummary(user.clubId ?? "", budgets, bills).remaining + (bill && bill.status !== "draft" && bill.status !== "returned" ? bill.amount : 0);
+  const remaining = budgetSummary(user.clubId ?? "", budgets, bills).remaining;
 
   const errors: string[] = [];
   if (!title.trim()) errors.push("Add a title");
@@ -163,7 +164,7 @@ function Form({ user, bill }: { user: User; bill?: Bill }) {
       />
 
       <div className="grid gap-6 lg:grid-cols-3">
-        <div className="space-y-6 lg:col-span-2">
+        <div className="min-w-0 space-y-6 lg:col-span-2">
           <Card>
             <CardHeader>
               <CardTitle>What it&apos;s for</CardTitle>
@@ -283,7 +284,7 @@ function Form({ user, bill }: { user: User; bill?: Bill }) {
           </Card>
         </div>
 
-        <div className="space-y-4">
+        <div className="min-w-0 space-y-4">
           <Card className="lg:sticky lg:top-20">
             <CardHeader>
               <CardTitle className="flex items-center gap-2">

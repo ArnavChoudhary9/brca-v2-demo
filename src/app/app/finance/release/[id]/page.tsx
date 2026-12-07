@@ -71,7 +71,7 @@ function Body({ bill }: { bill: Bill }) {
         </Alert>
       ) : (
         <div className="grid gap-6 lg:grid-cols-5">
-          <div className="space-y-6 lg:col-span-3">
+          <div className="min-w-0 space-y-6 lg:col-span-3">
             <ol className="grid grid-cols-3 gap-2">
               {STEPS.map((s, i) => (
                 <li key={s.key} className={cn("rounded-lg border p-2 text-center text-xs font-medium sm:text-sm", i < idx ? "border-emerald-500/50 bg-emerald-50 text-emerald-900 dark:bg-emerald-500/10 dark:text-emerald-200" : i === idx ? "border-primary bg-primary/5 ring-1 ring-primary" : "text-muted-foreground")}>

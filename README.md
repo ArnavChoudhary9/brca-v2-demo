@@ -36,6 +36,11 @@ Push to GitHub and import the repo in Vercel (framework: Next.js, no env vars).
 | `src/components/approvals/` | DiffView, ImpactPreview, ApprovalTimeline, age/countdown badges, approval drawer |
 | `src/components/workspace/` | Competition form, weights editor |
 | `scripts/smoke-workflow.ts` | Drives flows 4–7 through the real store and checks the invariants |
+| `src/lib/money.ts`, `src/store/money.ts` | Bill tiers, step → role mapping, budget summary; bill lifecycle actions (table at the top) |
+| `src/lib/inventory.ts`, `src/store/inventory.ts` | Holders, conditions, overdue; borrow / stock check / write-off actions |
+| `src/components/money/` | Budget bar, bill row, bill approval timeline |
+| `src/components/inventory/` | Item detail (QR, history, move/condition/write-off), borrow request card |
+| `scripts/smoke-money.ts` | Drives flows 8–13 (bills, release, borrowing, stock check, write-off) through the store |
 | `src/lib/comp.ts` | Public competition helpers (date windows, result rows) |
 | `src/components/shared/` | Badges, guards, markdown (react-markdown + remark-gfm), rank, empty/missing states |
 | `src/components/public/` | Competition card, standings tabs, trophy chart (recharts), filters |

@@ -77,7 +77,7 @@ function Body() {
       </div>
 
       <div className="grid gap-6 lg:grid-cols-5">
-        <Card id="budgets" className="lg:col-span-3">
+        <Card id="budgets" className="min-w-0 lg:col-span-3">
           <CardHeader>
             <CardTitle>Budget vs spend by club</CardTitle>
           </CardHeader>
@@ -115,7 +115,7 @@ function Body() {
           </CardContent>
         </Card>
 
-        <div className="space-y-6 lg:col-span-2">
+        <div className="min-w-0 space-y-6 lg:col-span-2">
           <Card id="fic" className="gap-0 py-0">
             <CardHeader className="py-4">
               <CardTitle>Bills awaiting your approval</CardTitle>

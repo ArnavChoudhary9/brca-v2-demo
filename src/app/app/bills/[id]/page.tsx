@@ -67,7 +67,7 @@ function Body({ bill }: { bill: Bill }) {
       />
 
       <div className="grid gap-6 lg:grid-cols-5">
-        <div className="space-y-6 lg:col-span-3">
+        <div className="min-w-0 space-y-6 lg:col-span-3">
           <ActionPanel bill={bill} user={user} stage={stage} />
 
           <Card>

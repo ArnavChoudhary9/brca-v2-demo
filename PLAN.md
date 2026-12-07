@@ -239,3 +239,11 @@ Since there is no backend, each viewer gets their own demo state in their browse
 - **Override**: GSec can override a DGSec *rejection* (the change applies, "Overridden by GSec" badge, DGSec notified). Overriding a DGSec approval would need an undo and is not offered.
 - **Cancelling** is immediate and public; the proportional split goes for approval. One open reallocation per club at a time; the Allocation page opens it with a countdown to the default split. The automatic default split at the deadline is shown but not executed (the demo clock never reaches it).
 - **48 h / 96 h badges** are computed from `submittedAt` and the demo clock, so new submissions age too.
+- **Bill statuses** (Phase 4): `submitted` waits for GSec/DGSec; `approved` means at least one step is done and more are needed (Finance check, FIC); `ready_for_release` once every step for the amount's tier is done. An initiated release stays `ready_for_release` until the second Finance user confirms and the UTR is recorded, then it is `released` and counts as spent. Each step is decided only by its own roles (FIC can read the leadership step but not decide it).
+- **Two-person rule**: the initiator can press Confirm (so the demo shows the block); the store refuses it, audits the attempt, and the page offers "Switch to the other Finance officer".
+- **Returned bills** are edited and resubmitted; approvals start over.
+- **Budget changes**: Finance proposes a new allocation as a `budget` submission; GSec/DGSec approve it in the Approvals queue.
+- **Bill form demo presets**: "Fill a demo example" fills the ₹18,000 / ₹3,200 / ₹40,000 bills for flows 8–10.
+- **Borrowing** (Phase 5): the holder (club secys, hostel secy, or Admin for the store) approves, hands over (condition noted) and records the return (condition + note). The item's place is saved at handover and restored on return. Overdue = handed over and past the due date.
+- **Stock check**: items on loan are skipped; completing a check marks "missing" items as Missing and writes a history entry for every checked item. Missing items can then be written off.
+- **Write-offs**: Admin or the holding club secy requests one as a `writeoff` submission (Approvals → Write-offs tab); approval marks the item Written off.
