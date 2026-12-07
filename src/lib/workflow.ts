@@ -338,3 +338,17 @@ export const KIND_LABEL: Record<Submission["kind"], string> = {
   budget: "Budget",
   writeoff: "Write-off",
 };
+
+/**
+ * The club's reallocation that still needs work: its comp is cancelled but not yet reallocated,
+ * and it isn't pending or approved (draft, returned, rejected or withdrawn). Newest first.
+ */
+export function unresolvedReallocation(subs: Submission[], comps: Competition[], clubId: ID): Submission | undefined {
+  return subs.find(
+    (x) =>
+      x.data.kind === "reallocation" &&
+      x.clubId === clubId &&
+      !["pending", "approved"].includes(x.status) &&
+      !comps.find((c) => c.id === (x.data as { cancelledCompId: ID }).cancelledCompId)?.reallocatedAt,
+  );
+}

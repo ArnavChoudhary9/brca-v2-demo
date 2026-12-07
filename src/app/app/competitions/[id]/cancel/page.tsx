@@ -19,14 +19,18 @@ import { WeightsEditor, weightsTotal } from "@/components/workspace/weights-edit
 import { byStart } from "@/lib/comp";
 import { fmtDate, weight } from "@/lib/format";
 import { CLUB_TOTAL, proposeReallocation } from "@/lib/scoring";
-import { clubWeights, countedComps, previewImpact } from "@/lib/workflow";
+import { clubWeights, countedComps, previewImpact, unresolvedReallocation } from "@/lib/workflow";
 import { useDemo } from "@/store";
 import type { Competition, ID, Submission } from "@/types";
 
 export default function CancelCompetitionPage() {
   const { id } = useParams<{ id: string }>();
   const comp = useDemo((s) => s.competitions.find((c) => c.id === id));
-  const openRealloc = useDemo((s) => s.submissions.find((x) => x.kind === "reallocation" && x.clubId === comp?.clubId && ["draft", "pending", "returned"].includes(x.status)));
+  const submissions = useDemo((s) => s.submissions);
+  const competitions = useDemo((s) => s.competitions);
+  const openRealloc = comp
+    ? (submissions.find((x) => x.kind === "reallocation" && x.clubId === comp.clubId && x.status === "pending") ?? unresolvedReallocation(submissions, competitions, comp.clubId))
+    : undefined;
   if (!comp) return <Missing what="Competition" href="/app/competitions" back="my competitions" />;
   return (
     <Guard action="comp.manage" resource={{ clubId: comp.clubId }} what="Cancel competition">

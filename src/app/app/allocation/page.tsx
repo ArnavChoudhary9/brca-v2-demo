@@ -19,7 +19,7 @@ import { WeightsEditor, weightsTotal } from "@/components/workspace/weights-edit
 import { byStart } from "@/lib/comp";
 import { useDemoQuery } from "@/lib/fakeApi";
 import { CLUB_TOTAL, proposeReallocation } from "@/lib/scoring";
-import { clubWeights, countedComps, previewImpact } from "@/lib/workflow";
+import { clubWeights, countedComps, previewImpact, unresolvedReallocation } from "@/lib/workflow";
 import { useCurrentUser, useDemo } from "@/store";
 import type { Competition, ID, Submission } from "@/types";
 
@@ -38,7 +38,7 @@ function Body({ clubId }: { clubId: ID }) {
   const club = useDemo((s) => s.clubs.find((c) => c.id === clubId));
   const mine = submissions.filter((x) => x.clubId === clubId && (x.kind === "allocation" || x.kind === "reallocation"));
   const pending = mine.find((x) => x.status === "pending");
-  const realloc = mine.find((x) => x.kind === "reallocation" && ["draft", "returned"].includes(x.status));
+  const realloc = unresolvedReallocation(submissions, competitions, clubId);
   const comps = countedComps(competitions, clubId).sort(byStart);
 
   if (isLoading) return <PageSkeleton />;
@@ -111,7 +111,7 @@ function Editor({ clubId, comps, allComps, realloc }: { clubId: ID; comps: Compe
             <AlertDescription>
               Its {cancelled.weight100 / 100} points have to go to the other events. The system proposed a split in proportion to their weights.
               Adjust it if you like and submit; otherwise the proposed split applies automatically when the countdown ends.
-              {realloc?.status === "returned" && <p className="mt-1 font-medium">Returned: “{realloc.decisions.at(-1)?.reason}”</p>}
+              {(realloc?.status === "returned" || realloc?.status === "rejected") && <p className="mt-1 font-medium">{realloc.status === "returned" ? "Returned" : "Rejected"}: “{realloc.decisions.at(-1)?.reason}”</p>}
             </AlertDescription>
           </Alert>
         )}
