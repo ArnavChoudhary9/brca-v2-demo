@@ -92,3 +92,10 @@ export function maskAccount(acc: string): string {
   }
   return `•••• ${acc.slice(-4)}`;
 }
+
+/** IST wall-clock parts for <input type="date"> / <input type="time"> prefill. */
+export function istInput(iso: string): { date: string; time: string } {
+  const parts = fmt({ year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit", hourCycle: "h23" }).formatToParts(new Date(iso));
+  const get = (t: string) => parts.find((p) => p.type === t)?.value ?? "00";
+  return { date: `${get("year")}-${get("month")}-${get("day")}`, time: `${get("hour")}:${get("minute")}` };
+}

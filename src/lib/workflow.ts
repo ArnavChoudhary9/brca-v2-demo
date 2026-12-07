@@ -315,3 +315,26 @@ export function overridable(sub: Submission): boolean {
   return !!last && last.role === "dgsec" && last.action === "reject" && sub.status === "rejected" && !sub.overriddenByGsec;
 }
 
+
+/** The competition a submission is about, if any. */
+export function subCompId(sub: Submission): ID | undefined {
+  const d = sub.data;
+  if (d.kind === "comp_create") return d.comp.id;
+  if (d.kind === "comp_edit" || d.kind === "results" || d.kind === "correction") return d.compId;
+  if (d.kind === "reallocation") return d.cancelledCompId;
+  return undefined;
+}
+
+/** Open = still needs someone to act (draft, pending, or returned to the secretary). */
+export const isOpen = (sub: Submission) => ["draft", "pending", "returned"].includes(sub.status);
+
+export const KIND_LABEL: Record<Submission["kind"], string> = {
+  comp_create: "New competition",
+  comp_edit: "Competition edit",
+  results: "Results",
+  allocation: "Allocation",
+  reallocation: "Reallocation",
+  correction: "Correction",
+  budget: "Budget",
+  writeoff: "Write-off",
+};
