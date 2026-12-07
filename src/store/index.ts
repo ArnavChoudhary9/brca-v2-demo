@@ -10,13 +10,14 @@ import { immer } from "zustand/middleware/immer";
 import { toast } from "sonner";
 import { createSeed, PUBLIC_USER_ID, type DemoData } from "@/mock";
 import { demoNow } from "@/lib/clock";
-import type { AuditEntry, BillApproval, Condition, Holder, ID, Notification, NotificationKind, ResultEntry, Role, User } from "@/types";
+import type { AuditEntry, BillApproval, Condition, Config, Holder, ID, Notification, NotificationKind, ResultEntry, Role, User } from "@/types";
 import * as wf from "./workflow";
 import * as money from "./money";
 import * as inv from "./inventory";
+import * as adm from "./admin";
 
 /** Bump whenever fixtures change so stale localStorage is replaced. */
-export const FIXTURE_VERSION = 3;
+export const FIXTURE_VERSION = 4;
 const STORAGE_KEY = "brca-demo";
 
 export interface AuditInput {
@@ -87,6 +88,18 @@ export interface DemoState extends DemoData, Meta {
   markStock: (checkId: ID, itemId: ID, mark: "present" | "missing" | "mismatch" | null) => void;
   completeStockCheck: (checkId: ID) => void;
   requestWriteoff: (itemId: ID, reason: string) => ID | null;
+
+  // classes, admin, tenures (see ./admin.ts)
+  enrolInClass: (classId: ID, method: "upi" | "card") => ID | null;
+  refundPayment: (paymentId: ID) => void;
+  saveClass: (input: adm.ClassInput, id?: ID) => ID;
+  assignRole: (a: adm.AssignInput) => ID;
+  endAssignment: (id: ID) => void;
+  updateConfig: (c: Config) => void;
+  setupTenure: (tenureId: ID) => void;
+  planHandover: (nextTenureId: ID, picks: adm.HolderPick[]) => void;
+  closeTenure: (tenureId: ID) => void;
+  correctResult: (compId: ID, entries: ResultEntry[], reason: string) => boolean;
 }
 
 function seedState(): DemoData & Meta {
@@ -278,6 +291,41 @@ export const useDemo = create<DemoState>()(
             id = inv.requestWriteoff(s, itemId, reason);
           });
           return id;
+        },
+
+        enrolInClass: (classId, method) => {
+          let id: ID | null = null;
+          set((s) => {
+            id = adm.enrolInClass(s, classId, method);
+          });
+          return id;
+        },
+        refundPayment: (id) => set((s) => adm.refundPayment(s, id)),
+        saveClass: (input, id) => {
+          let out = "";
+          set((s) => {
+            out = adm.saveClass(s, input, id);
+          });
+          return out;
+        },
+        assignRole: (a) => {
+          let out = "";
+          set((s) => {
+            out = adm.assignRole(s, a);
+          });
+          return out;
+        },
+        endAssignment: (id) => set((s) => adm.endAssignment(s, id)),
+        updateConfig: (c) => set((s) => adm.updateConfig(s, c)),
+        setupTenure: (id) => set((s) => adm.setupTenure(s, id)),
+        planHandover: (id, picks) => set((s) => adm.planHandover(s, id, picks)),
+        closeTenure: (id) => set((s) => adm.closeTenure(s, id)),
+        correctResult: (compId, entries, reason) => {
+          let ok = false;
+          set((s) => {
+            ok = adm.correctResult(s, compId, entries, reason);
+          });
+          return ok;
         },
 
         addPasskey: (label) => {

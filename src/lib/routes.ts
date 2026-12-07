@@ -40,6 +40,7 @@ export const ROUTES: RouteDef[] = [
   // Guest / member
   { pattern: "/classes", label: "Paid classes", icon: "GraduationCap", section: "mine", nav: true, phase: 7, description: "Catalogue of paid classes; guests can enrol and pay." },
   { pattern: "/classes/[id]", label: "Class", icon: "GraduationCap", section: "mine", phase: 7 },
+  { pattern: "/classes/success", label: "Receipt", icon: "GraduationCap", section: "mine", phase: 7 },
   { pattern: "/me", label: "My profile", icon: "CircleUser", section: "mine", nav: true, action: "notifications.view", phase: 7, description: "Profile, linked logins, passkeys, enrolments and borrowed items." },
   { pattern: "/notifications", label: "Notifications", icon: "Bell", section: "mine", nav: true, action: "notifications.view", phase: 6, description: "Inbox with tabs and per-kind channel preferences." },
   { pattern: "/notifications/preferences", label: "Notification preferences", icon: "Bell", section: "mine", action: "notifications.view", phase: 6 },

@@ -67,6 +67,11 @@ export interface Tenure {
   winnerHostelId?: ID;
   /** Final BRCA trophy totals (points100) for completed tenures. */
   finalTotals?: Record<ID, number>;
+  /** Next tenure's starting allocation, copied from the previous year (KT §4). */
+  draftAllocation?: { clubId: ID; seriesId: ID; name: string; weight100: number }[];
+  setupAt?: ISODate;
+  closedAt?: ISODate;
+  closedBy?: ID;
 }
 
 export interface Hostel {
