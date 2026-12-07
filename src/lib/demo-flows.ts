@@ -31,7 +31,7 @@ export const DEMO_FLOWS: DemoFlow[] = [
     roles: ["Public", "Guest (Meera Kapoor)"],
     startUserId: "u-public",
     startHref: "/login",
-    steps: ["Continue with Google → pick Meera Kapoor", "Classes → Guitar basics → Enrol", "Pay in the demo checkout (UPI or card)", "Success page with receipt ID", "My profile shows the enrolment"],
+    steps: ["Continue with Google → pick Meera Kapoor", "Classes → Guitar Basics → Enrol", "Pay in the demo checkout (UPI or card)", "Success page with receipt ID", "My profile shows the enrolment"],
   },
   {
     no: 3,
@@ -112,7 +112,7 @@ export const DEMO_FLOWS: DemoFlow[] = [
     roles: ["Finance A (Neha)"],
     startUserId: "u-fin-a",
     startHref: "/app/finance/release/bill-12",
-    steps: ["Neha initiated this release herself", "Press Confirm: it is refused and the attempt is audited", "“Switch to the other Finance officer” to confirm properly"],
+    steps: ["Neha initiated this release herself", "Press Confirm: it is refused and the attempt is audited", "“Switch to Rajesh Kumar to confirm” does it properly"],
   },
   {
     no: 12,
@@ -121,7 +121,7 @@ export const DEMO_FLOWS: DemoFlow[] = [
     roles: ["Hostel secy (Ananya, Girnar)", "Music secy"],
     startUserId: "u-hostel-girnar",
     startHref: "/app/inventory?tab=browse",
-    steps: ["Search “Yamaha” → Request to borrow", "Switch to the Music secy → Requests in → Approve → Hand over (Good)", "Later: Record return (Fair, with a note)", "The item's history shows every step"],
+    steps: ["Borrow something → search “Yamaha” → Request", "Switch to the Music secy → Requests to us → Approve → Hand over (Good)", "Later: Record return (Fair, with a note)", "The item's history shows every step"],
   },
   {
     no: 13,
