@@ -15,7 +15,8 @@ npm run build    # production build
 ## Using the demo
 
 - **Role switcher** (top right): become any of ~25 mock people (GSec, Finance A/B, club secys…).
-- **Reset demo data**: same menu; restores all fixtures.
+- **Reset demo data**: same menu (or the `/demo` page); restores all fixtures.
+- **Demo flows**: `/demo` lists the 20 flows with Start buttons that pick the right person and open step 1.
 - The app always runs at a fixed demo time: **7 Dec 2026, 6:00 PM IST**.
 
 ## Deploy

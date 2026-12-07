@@ -128,7 +128,9 @@ function Chat({ room }: { room: Room }) {
   const post = useDemo((s) => s.postRoomMessage);
   const [text, setText] = useState("");
   const endRef = useRef<HTMLDivElement>(null);
-  useEffect(() => endRef.current?.scrollIntoView({ block: "nearest" }), [messages.length]);
+  useEffect(() => {
+    endRef.current?.scrollIntoView({ block: "nearest" });
+  }, [messages.length]);
 
   const send = () => {
     if (!text.trim()) return;

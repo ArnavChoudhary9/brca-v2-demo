@@ -1,5 +1,5 @@
 // Single registry of every page in the sitemap (KT §5).
-// Drives the sidebar, the mobile drawer, route guards and the "coming in phase N" placeholders.
+// Drives the sidebar, the mobile drawer and route guards.
 
 import type { Action } from "./can";
 

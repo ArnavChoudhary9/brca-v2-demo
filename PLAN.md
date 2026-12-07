@@ -217,12 +217,12 @@ Since there is no backend, each viewer gets their own demo state in their browse
 
 ## 9. Done when (KT §11, adapted)
 
-- [ ] Every route in §5 renders with mock data at desktop and 375 px.
+- [x] Every route in §5 renders with mock data at desktop and 375 px.
 - [ ] All 20 flows complete end-to-end by switching roles; state persists across switches and reloads.
-- [ ] Sidebar, buttons and routes follow `can()`; a forbidden URL shows NoAccess.
-- [ ] Standings maths: 100 per club, shared ranks, reallocation keeps 100.
-- [ ] "Reset demo data" restores fixtures.
-- [ ] `npm run build` passes and the app runs on Vercel.
+- [x] Sidebar, buttons and routes follow `can()`; a forbidden URL shows NoAccess.
+- [x] Standings maths: 100 per club, shared ranks, reallocation keeps 100.
+- [x] "Reset demo data" restores fixtures.
+- [ ] `npm run build` passes (done) and the app runs on Vercel (not deployed yet).
 
 ---
 
@@ -256,3 +256,7 @@ Since there is no backend, each viewer gets their own demo state in their browse
 - **Notes** (Phase 6): private by default; shared with named people, clubs (their secretaries) or roles. Only the author edits or deletes; anyone who can see a note can pin it (shared flag, kept simple). Sharing notifies only people the note newly reaches.
 - **Issue rooms**: members only. GSec, DGSec and FIC can open any room and **join** it (a system message shows they did); they can't read it before joining, to keep the E2E story. Any member adds members; GSec/DGSec/FIC members or the room's opener close it with a resolution (≥ 5 chars), after which it is read-only. The audit log records that a message was sent, never its text. Finance can use rooms (a fixture room includes Finance A).
 - **Notification preferences**: per kind × channel (Inbox / Email / Push). Action needed and Security are locked on. Preferences are stored but don't filter the demo inbox (there is no real email or push).
+- **Demo page** (Phase 9): `/demo` lists the 20 flows from `src/lib/demo-flows.ts`; Start switches person and opens step 1 (flow 6 uses MELA Quiz, since Dramatics already has the open Mime split). Reset demo data is on the page too.
+- **Hostel dashboard**: rank, points by club, the next two weeks, team entries for online-entry comps (Enter team is UI only, kept for the visit), hostel items, and borrow requests in and out (lending controls work here as on Inventory).
+- **Placeholders removed**: every sitemap route now has a real page, so the "coming in phase N" catch-alls are gone; unknown URLs get the designed 404.
+- **Not done in Phase 9**: deploying to Vercel (waiting for the go-ahead).
