@@ -93,7 +93,7 @@ function Editor({ comp, returned }: { comp: Competition; returned?: Submission }
     Object.fromEntries(
       hostels.map((h) => {
         const e = prefill.find((x) => x.hostelId === h.id);
-        return [h.id, { took: !!e, score: e?.score100 !== undefined ? String(e.score100 / 100) : "", position: e?.position !== undefined ? String(e.position) : "0" }];
+        return [h.id, { took: !!e, score: e?.score100 !== undefined ? String(e.score100 / 100) : "", position: e?.position !== undefined ? String(e.position) : "" }];
       }),
     ),
   );
@@ -102,11 +102,13 @@ function Editor({ comp, returned }: { comp: Competition; returned?: Submission }
 
   const entries: ResultEntry[] = hostels
     .filter((h) => rows[h.id].took)
-    .map((h) => (positions ? { hostelId: h.id, position: Number(rows[h.id].position) } : { hostelId: h.id, score100: Math.round(Number(rows[h.id].score || 0) * 100) }));
+    .map((h) => (positions ? { hostelId: h.id, position: Number(rows[h.id].position || 0) } : { hostelId: h.id, score100: Math.round(Number(rows[h.id].score || 0) * 100) }));
 
   const errors: string[] = [];
   if (entries.length === 0) errors.push("Tick at least one hostel that took part.");
   if (positions) {
+    const unset = hostels.filter((h) => rows[h.id].took && rows[h.id].position === "");
+    if (unset.length) errors.push(`Pick a position for ${unset.map((h) => h.name).join(", ")}.`);
     for (const p of [1, 2, 3, 4]) if (entries.filter((e) => e.position === p).length > 1) errors.push(`More than one hostel is ${["", "1st", "2nd", "3rd", "4th"][p]}.`);
   } else {
     const bad = hostels.filter((h) => rows[h.id].took && (rows[h.id].score === "" || Number(rows[h.id].score) < 0 || Number.isNaN(Number(rows[h.id].score))));
@@ -173,6 +175,7 @@ function Editor({ comp, returned }: { comp: Competition; returned?: Submission }
                           { value: "0", label: "Participation" },
                         ]}
                         className="w-full"
+                        placeholder="Position"
                       />
                     ) : (
                       <Input
@@ -188,7 +191,7 @@ function Editor({ comp, returned }: { comp: Competition; returned?: Submission }
                       />
                     )}
                     <span className="col-start-2 text-xs text-muted-foreground tabular-nums sm:col-start-auto sm:text-right sm:text-sm">{r.took ? `#${rankOf[h.id]}` : "—"}</span>
-                    <span className="col-start-3 text-right text-xs font-semibold tabular-nums sm:col-start-auto sm:text-sm">{r.took ? pts(earned[h.id] ?? 0) : "—"}</span>
+                    <span className="col-start-3 text-right text-xs font-semibold tabular-nums sm:col-start-auto sm:text-sm">{r.took && (!positions || r.position !== "") ? pts(earned[h.id] ?? 0) : "—"}</span>
                   </li>
                 );
               })}

@@ -31,6 +31,11 @@ Push to GitHub and import the repo in Vercel (framework: Next.js, no env vars).
 | `src/lib/can.ts` | Permission table used by sidebar, buttons and route guards |
 | `src/lib/scoring.ts` | Points ×100 integer maths, shared ranks, reallocation |
 | `src/lib/routes.ts` | Sitemap registry (nav, guards, phase placeholders) |
+| `src/lib/workflow.ts` | Approval engine: apply/preview submissions, diffs, snapshots, 48 h/96 h ageing |
+| `src/store/workflow.ts` | Submission lifecycle actions (table at the top of the file) |
+| `src/components/approvals/` | DiffView, ImpactPreview, ApprovalTimeline, age/countdown badges, approval drawer |
+| `src/components/workspace/` | Competition form, weights editor |
+| `scripts/smoke-workflow.ts` | Drives flows 4–7 through the real store and checks the invariants |
 | `src/lib/comp.ts` | Public competition helpers (date windows, result rows) |
 | `src/components/shared/` | Badges, guards, markdown (react-markdown + remark-gfm), rank, empty/missing states |
 | `src/components/public/` | Competition card, standings tabs, trophy chart (recharts), filters |

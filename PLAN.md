@@ -234,3 +234,8 @@ Since there is no backend, each viewer gets their own demo state in their browse
 - **QR codes**: rendered client-side from the tag ID (small `qrcode` package).
 - **Tests**: a smoke check only (build passes, key routes render), per KT §2.
 - **Reallocation after a cancellation** (decided with the user, Phase 2): the cancelled comp's points are split across **all** the club's remaining comps in proportion to their weights, **including ones already final** (e.g. Mime 15 → Stage Play 47.06, Nukkad 35.29, Monoact 17.65). Finished standings recompute when the split is approved.
+- **Points for a new competition** (Phase 3): the secretary sets its points in the form; on approval, events not yet held scale down proportionally (largest remainder) so the club still totals 100. Finished and live events keep their points. Editing a public comp can't change its points (use Allocation).
+- **Who decides submissions**: GSec and DGSec only (`submission.decide`). FIC sees submissions read-only; Finance sees only the Bills tab.
+- **Override**: GSec can override a DGSec *rejection* (the change applies, "Overridden by GSec" badge, DGSec notified). Overriding a DGSec approval would need an undo and is not offered.
+- **Cancelling** is immediate and public; the proportional split goes for approval. One open reallocation per club at a time; the Allocation page opens it with a countdown to the default split. The automatic default split at the deadline is shown but not executed (the demo clock never reaches it).
+- **48 h / 96 h badges** are computed from `submittedAt` and the demo clock, so new submissions age too.

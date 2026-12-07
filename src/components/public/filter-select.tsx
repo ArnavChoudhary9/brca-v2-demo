@@ -8,17 +8,19 @@ export function FilterSelect({
   onChange,
   options,
   className,
+  placeholder,
 }: {
   label: string;
   value: string;
   onChange: (v: string) => void;
   options: { value: string; label: string }[];
   className?: string;
+  placeholder?: string;
 }) {
   return (
     <Select value={value} onValueChange={onChange}>
       <SelectTrigger aria-label={label} className={className ?? "w-full sm:w-44"}>
-        <SelectValue placeholder={label} />
+        <SelectValue placeholder={placeholder ?? label} />
       </SelectTrigger>
       <SelectContent>
         {options.map((o) => (
