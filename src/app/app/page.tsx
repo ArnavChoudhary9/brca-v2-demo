@@ -48,7 +48,7 @@ function useStats(user: User): Stat[] {
       const items = s.inventory.filter((i) => i.holder.type === "club" && i.holder.id === user.clubId).length;
       return [
         { label: "Competitions", value: comps.length, hint: `${comps.filter((c) => c.status === "final").length} final · ${comps.filter((c) => ["scheduled", "live"].includes(c.status)).length} upcoming`, href: "/app/competitions" },
-        { label: "My pending submissions", value: s.submissions.filter((x) => x.clubId === user.clubId && ["pending", "draft"].includes(x.status)).length, hint: "Drafts and awaiting approval", href: "/app/submissions", tone: "amber" },
+        { label: "My pending submissions", value: s.submissions.filter((x) => x.clubId === user.clubId && ["pending", "draft"].includes(x.status) && s.users.find((u) => u.id === x.submittedBy)?.role === "club_secy").length, hint: "Drafts and awaiting approval", href: "/app/submissions", tone: "amber" },
         { label: "Budget remaining", value: inr(b.remaining), hint: `of ${inr(b.allocated)} · ${inr(b.spent)} spent`, href: "/app/budget", tone: "green" },
         { label: "Items held", value: items, hint: `${openRooms} open issue room${openRooms === 1 ? "" : "s"}`, href: "/app/inventory" },
       ];

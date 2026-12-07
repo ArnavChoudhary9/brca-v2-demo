@@ -34,7 +34,9 @@ function Body() {
   const user = useCurrentUser();
   const { data: submissions, isLoading } = useDemoQuery(["my-subs"], (s) => s.submissions);
   const [tab, setTab] = useState<"open" | "done">("open");
-  const mine = useMemo(() => submissions.filter((x) => x.clubId === user.clubId), [submissions, user.clubId]);
+  const users = useDemo((s) => s.users);
+  // Only the club's own secretaries' items (not Finance budget changes or Admin write-offs about the club).
+  const mine = useMemo(() => submissions.filter((x) => x.clubId === user.clubId && users.find((u) => u.id === x.submittedBy)?.role === "club_secy"), [submissions, users, user.clubId]);
   const list = mine.filter((x) => (tab === "open" ? isOpen(x) : !isOpen(x)));
   const openCount = mine.filter(isOpen).length;
 
