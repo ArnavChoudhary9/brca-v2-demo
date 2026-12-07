@@ -83,12 +83,19 @@ export default function CompetitionDetailPage() {
           <AlertTitle>Cancelled{comp.cancelledAt && <> on {fmtDate(comp.cancelledAt)}</>}</AlertTitle>
           <AlertDescription>
             <p>{comp.cancelReason}</p>
-            <p className="mt-2">
-              Its {weight(comp.weight100)} points will be split across the other {club?.short} competitions in proportion to their
-              weights{comp.reallocationDueAt && <> on <strong>{fmtDateTime(comp.reallocationDueAt)}</strong></>}, unless the
-              secretary proposes a different split and GSec approves it.
-            </p>
-            {realloc.length > 0 && (
+            {comp.reallocatedAt ? (
+              <p className="mt-2">
+                Its points were reallocated to the other {club?.short} competitions on <strong>{fmtDateTime(comp.reallocatedAt)}</strong>. Finished
+                results were rescaled to the new weights.
+              </p>
+            ) : (
+              <p className="mt-2">
+                Its {weight(comp.weight100)} points will be split across the other {club?.short} competitions in proportion to their
+                weights{comp.reallocationDueAt && <> on <strong>{fmtDateTime(comp.reallocationDueAt)}</strong></>}, unless the
+                secretary proposes a different split and GSec approves it.
+              </p>
+            )}
+            {realloc.length > 0 && !comp.reallocatedAt && (
               <ul className="mt-2 grid gap-1 text-foreground sm:grid-cols-2">
                 {realloc.map((r) => (
                   <li key={r.comp.id} className="flex justify-between gap-3 rounded-md bg-background/70 px-2 py-1 tabular-nums">
@@ -113,7 +120,7 @@ export default function CompetitionDetailPage() {
         <Fact
           icon={Scale}
           label="Weight"
-          value={`${weight(comp.weight100)} of ${club?.short} 100`}
+          value={comp.reallocatedAt ? "Reallocated" : `${weight(comp.weight100)} of ${club?.short} 100`}
           hint={comp.prevWeight100 !== undefined ? `Last year: ${weight(comp.prevWeight100)}` : "New this year"}
         />
       </div>

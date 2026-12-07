@@ -54,8 +54,10 @@ export default function ClubStandingsPage() {
               <Link href={`/competitions/${c.id}`} className="font-semibold hover:underline">
                 {c.name}
               </Link>{" "}
-              was cancelled. Its {weight(c.weight100)} points are waiting to be reallocated, so the remaining events
-              currently add up to {weight(counted)}.
+              was cancelled.{" "}
+              {c.reallocatedAt
+                ? "Its points were reallocated to the other events, which again add up to 100."
+                : `Its ${weight(c.weight100)} points are waiting to be reallocated, so the remaining events currently add up to ${weight(counted)}.`}
             </p>
           ))}
         </div>
