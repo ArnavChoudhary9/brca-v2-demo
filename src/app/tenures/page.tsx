@@ -15,6 +15,7 @@ import { useDemoQuery } from "@/lib/fakeApi";
 import { cn } from "@/lib/utils";
 import { useDemo } from "@/store";
 import { useBrcaStandings } from "@/store/selectors";
+import { ACTIVE_TENURE_ID } from "@/mock";
 
 export default function TenuresPage() {
   const { data: tenures, isLoading } = useDemoQuery(["tenures"], (s) => s.tenures);
@@ -35,7 +36,7 @@ export default function TenuresPage() {
 
       <ol className="relative mb-8 space-y-4 border-l-2 border-border pl-6">
         {sorted.map((t) => {
-          const leader = t.status === "active" ? standings[0] : undefined;
+          const leader = t.status === "active" && t.id === ACTIVE_TENURE_ID ? standings[0] : undefined;
           return (
             <li key={t.id} className="relative">
               <span className={cn("absolute top-5 -left-[33px] size-4 rounded-full border-4 border-background", t.status === "active" ? "bg-emerald-500" : t.status === "completed" ? "bg-bronze" : "bg-muted-foreground/40")} />
@@ -69,7 +70,8 @@ export default function TenuresPage() {
                       </Link>
                     </div>
                   )}
-                  {t.status === "upcoming" && <p className="text-sm text-muted-foreground">Allocations and secretaries are set during handover.</p>}
+                  {t.status === "upcoming" && <p className="text-sm text-muted-foreground">{t.draftAllocation ? `Set up: ${t.draftAllocation.length} competitions drafted from last year.` : "Allocations and secretaries are set during handover."}</p>}
+                  {t.status === "active" && t.id !== ACTIVE_TENURE_ID && <p className="text-sm text-muted-foreground">Just started: {t.draftAllocation?.length ?? 0} competitions drafted, no results yet.</p>}
                 </CardContent>
               </Card>
             </li>

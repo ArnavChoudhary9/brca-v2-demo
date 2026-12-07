@@ -100,6 +100,7 @@ export interface DemoState extends DemoData, Meta {
   planHandover: (nextTenureId: ID, picks: adm.HolderPick[]) => void;
   closeTenure: (tenureId: ID) => void;
   correctResult: (compId: ID, entries: ResultEntry[], reason: string) => boolean;
+  sealBlock: () => void;
 }
 
 function seedState(): DemoData & Meta {
@@ -327,6 +328,8 @@ export const useDemo = create<DemoState>()(
           });
           return ok;
         },
+
+        sealBlock: () => set((s) => adm.sealBlock(s)),
 
         addPasskey: (label) => {
           set((s) => {

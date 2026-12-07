@@ -41,6 +41,11 @@ Push to GitHub and import the repo in Vercel (framework: Next.js, no env vars).
 | `src/components/money/` | Budget bar, bill row, bill approval timeline |
 | `src/components/inventory/` | Item detail (QR, history, move/condition/write-off), borrow request card |
 | `scripts/smoke-money.ts` | Drives flows 8–13 (bills, release, borrowing, stock check, write-off) through the store |
+| `src/store/admin.ts` | Class enrolment/refund, role assignments, config, tenure setup/handover/close, corrections, block sealing |
+| `src/lib/integrity.ts` | Re-derives Merkle roots and block hashes for the `/integrity` Verify button |
+| `src/lib/classes.ts`, `src/components/classes/` | Seats left, who can enrol; demo checkout dialog |
+| `src/components/tenures/` | Correction-after-Final dialog |
+| `scripts/smoke-admin.ts` | Drives flows 2, 16, 17, 19, 20 (classes, handover, corrections, integrity, account linking) |
 | `src/lib/comp.ts` | Public competition helpers (date windows, result rows) |
 | `src/components/shared/` | Badges, guards, markdown (react-markdown + remark-gfm), rank, empty/missing states |
 | `src/components/public/` | Competition card, standings tabs, trophy chart (recharts), filters |

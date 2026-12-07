@@ -8,9 +8,10 @@ import { demoNow } from "@/lib/clock";
 import { fakeId } from "@/lib/hash";
 import { inr } from "@/lib/format";
 import { ROLE_SHORT } from "@/lib/can";
-import { applySubmission, nextSnapshot, standingsOf, type Org } from "@/lib/workflow";
-import { rankShared } from "@/lib/scoring";
+import { applySubmission, nextSnapshot, scaleTo, standingsOf, type Org } from "@/lib/workflow";
+import { CLUB_TOTAL, rankShared } from "@/lib/scoring";
 import { seatsLeft } from "@/lib/classes";
+import { blockHash, merkleOf } from "@/lib/integrity";
 import { emit, type DemoState } from "./index";
 import { usersWithRole } from "./workflow";
 
@@ -137,9 +138,13 @@ export function updateConfig(s: DemoState, next: Config) {
 export function setupTenure(s: DemoState, tenureId: ID) {
   const t = s.tenures.find((x) => x.id === tenureId);
   if (!t || t.status !== "upcoming") return;
-  t.draftAllocation = s.competitions
-    .filter((c) => c.tenureId === ACTIVE_TENURE_ID && !["draft", "cancelled"].includes(c.status))
-    .map((c) => ({ clubId: c.clubId, seriesId: c.seriesId, name: c.name, weight100: c.weight100 }));
+  const comps = s.competitions.filter((c) => c.tenureId === ACTIVE_TENURE_ID && !["draft", "cancelled"].includes(c.status));
+  // A cancelled comp whose points weren't split yet would leave a club short: rescale each club to 100.
+  t.draftAllocation = s.clubs.flatMap((club) => {
+    const mine = comps.filter((c) => c.clubId === club.id);
+    const w = scaleTo(Object.fromEntries(mine.map((c) => [c.id, c.weight100])), CLUB_TOTAL);
+    return mine.map((c) => ({ clubId: c.clubId, seriesId: c.seriesId, name: c.name, weight100: w[c.id] }));
+  });
   t.setupAt = emit(
     s,
     { action: "tenure.create", resourceType: "tenure", resourceId: t.id, summary: `Set up tenure ${t.label} with last year's allocation as a draft`, after: `${t.draftAllocation.length} competitions` },
@@ -218,4 +223,19 @@ export function correctResult(s: DemoState, compId: ID, entries: ResultEntry[], 
     ],
   );
   return true;
+}
+
+// ───────────────────────── Audit log ─────────────────────────
+
+/** Seal the open log block now (normally a scheduled job) and open the next one. */
+export function sealBlock(s: DemoState) {
+  const open = s.logBlocks[s.logBlocks.length - 1];
+  if (!open || open.sealedAt) return;
+  // The seal is itself an audited action, so it lands in the block being sealed.
+  emit(s, { action: "audit.seal", resourceType: "log_block", resourceId: String(open.no), summary: `Sealed log block #${open.no}` });
+  const entries = current(s).auditEntries.filter((e) => e.blockNo === open.no);
+  open.merkleRoot = merkleOf(entries);
+  open.hash = blockHash(open.prevHash, open.merkleRoot, open.no);
+  open.sealedAt = nowIso(s);
+  s.logBlocks.push({ no: open.no + 1, entryCount: 0, merkleRoot: "", prevHash: open.hash, hash: "" });
 }

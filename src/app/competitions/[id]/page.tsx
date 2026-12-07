@@ -186,8 +186,13 @@ export default function CompetitionDetailPage() {
                   {result?.approvedAt && (
                     <>
                       {" "}
-                      Approved <DateIST iso={result.approvedAt} />, version {result.version}.
+                      {result.correctionReason ? "Corrected" : "Approved"} <DateIST iso={result.approvedAt} />, version {result.version}.
                     </>
+                  )}
+                  {result?.correctionReason && (
+                    <span className="mt-2 block rounded-md border border-amber/50 bg-amber/10 px-2 py-1.5 text-foreground">
+                      <strong>Corrected after Final:</strong> “{result.correctionReason}”
+                    </span>
                   )}
                 </p>
               </ResultsBody>
