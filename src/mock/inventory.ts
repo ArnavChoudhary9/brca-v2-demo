@@ -105,6 +105,7 @@ export const borrowRequests: BorrowRequest[] = [
   {
     id: "br-canon",
     itemId: "inv-canon-r6",
+    prevPlace: "PFC Room, Locker 1",
     requesterId: "u-hostel-girnar",
     borrower: hostel("girnar"),
     lender: club("pfc"),
@@ -119,6 +120,7 @@ export const borrowRequests: BorrowRequest[] = [
   {
     id: "br-dhol",
     itemId: "inv-dhol",
+    prevPlace: "SAC Music Room, Shelf C",
     requesterId: "u-hostel-kumaon",
     borrower: hostel("kumaon"),
     lender: club("music"),
@@ -133,6 +135,7 @@ export const borrowRequests: BorrowRequest[] = [
   {
     id: "br-easels",
     itemId: "inv-easels",
+    prevPlace: "SAC Room 204, Shelf A",
     requesterId: "u-dramatics",
     borrower: club("dramatics"),
     lender: club("finearts"),

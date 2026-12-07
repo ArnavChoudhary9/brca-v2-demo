@@ -10,11 +10,13 @@ import { immer } from "zustand/middleware/immer";
 import { toast } from "sonner";
 import { createSeed, PUBLIC_USER_ID, type DemoData } from "@/mock";
 import { demoNow } from "@/lib/clock";
-import type { AuditEntry, ID, Notification, NotificationKind, ResultEntry, Role, User } from "@/types";
+import type { AuditEntry, BillApproval, Condition, Holder, ID, Notification, NotificationKind, ResultEntry, Role, User } from "@/types";
 import * as wf from "./workflow";
+import * as money from "./money";
+import * as inv from "./inventory";
 
 /** Bump whenever fixtures change so stale localStorage is replaced. */
-export const FIXTURE_VERSION = 2;
+export const FIXTURE_VERSION = 3;
 const STORAGE_KEY = "brca-demo";
 
 export interface AuditInput {
@@ -64,6 +66,27 @@ export interface DemoState extends DemoData, Meta {
   resubmit: (id: ID) => void;
   decide: (id: ID, action: "approve" | "reject" | "return", reason?: string) => void;
   override: (id: ID, reason: string) => void;
+
+  // money (see ./money.ts)
+  saveBill: (input: money.BillInput, submit: boolean, billId?: ID) => ID;
+  decideBill: (id: ID, action: BillApproval["action"], note?: string) => void;
+  initiateRelease: (id: ID) => void;
+  confirmRelease: (id: ID) => string | null;
+  recordUtr: (id: ID, utr: string) => void;
+  commentBill: (id: ID, text: string) => void;
+  proposeBudget: (clubId: ID, allocated: number, reason: string) => ID;
+
+  // inventory (see ./inventory.ts)
+  requestBorrow: (itemId: ID, purpose: string, dueAt: string) => ID | null;
+  decideBorrow: (id: ID, approve: boolean, reason?: string) => void;
+  handOver: (id: ID, condition: Condition) => void;
+  returnItem: (id: ID, condition: Condition, note: string) => void;
+  moveItem: (itemId: ID, holder: Holder, place: string, note: string) => void;
+  setCondition: (itemId: ID, condition: Condition, note: string) => void;
+  startStockCheck: (label: string) => ID;
+  markStock: (checkId: ID, itemId: ID, mark: "present" | "missing" | "mismatch" | null) => void;
+  completeStockCheck: (checkId: ID) => void;
+  requestWriteoff: (itemId: ID, reason: string) => ID | null;
 }
 
 function seedState(): DemoData & Meta {
@@ -201,6 +224,61 @@ export const useDemo = create<DemoState>()(
         resubmit: (id) => set((s) => wf.resubmit(s, id)),
         decide: (id, action, reason) => set((s) => wf.decide(s, id, action, reason)),
         override: (id, reason) => set((s) => wf.override(s, id, reason)),
+
+        saveBill: (input, submit, billId) => {
+          let id = "";
+          set((s) => {
+            id = money.saveBill(s, input, submit, billId);
+          });
+          return id;
+        },
+        decideBill: (id, action, note) => set((s) => money.decideBill(s, id, action, note)),
+        initiateRelease: (id) => set((s) => money.initiateRelease(s, id)),
+        confirmRelease: (id) => {
+          let err: string | null = null;
+          set((s) => {
+            err = money.confirmRelease(s, id);
+          });
+          return err;
+        },
+        recordUtr: (id, utr) => set((s) => money.recordUtr(s, id, utr)),
+        commentBill: (id, text) => set((s) => money.commentBill(s, id, text)),
+        proposeBudget: (clubId, allocated, reason) => {
+          let id = "";
+          set((s) => {
+            id = money.proposeBudget(s, clubId, allocated, reason);
+          });
+          return id;
+        },
+
+        requestBorrow: (itemId, purpose, dueAt) => {
+          let id: ID | null = null;
+          set((s) => {
+            id = inv.requestBorrow(s, itemId, purpose, dueAt);
+          });
+          return id;
+        },
+        decideBorrow: (id, approve, reason) => set((s) => inv.decideBorrow(s, id, approve, reason)),
+        handOver: (id, condition) => set((s) => inv.handOver(s, id, condition)),
+        returnItem: (id, condition, note) => set((s) => inv.returnItem(s, id, condition, note)),
+        moveItem: (itemId, holder, place, note) => set((s) => inv.moveItem(s, itemId, holder, place, note)),
+        setCondition: (itemId, condition, note) => set((s) => inv.setCondition(s, itemId, condition, note)),
+        startStockCheck: (label) => {
+          let id = "";
+          set((s) => {
+            id = inv.startStockCheck(s, label);
+          });
+          return id;
+        },
+        markStock: (checkId, itemId, mark) => set((s) => inv.markStock(s, checkId, itemId, mark)),
+        completeStockCheck: (checkId) => set((s) => inv.completeStockCheck(s, checkId)),
+        requestWriteoff: (itemId, reason) => {
+          let id: ID | null = null;
+          set((s) => {
+            id = inv.requestWriteoff(s, itemId, reason);
+          });
+          return id;
+        },
 
         addPasskey: (label) => {
           set((s) => {

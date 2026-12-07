@@ -14,10 +14,11 @@ import { SubmissionBadges } from "@/components/approvals/submission-bits";
 import { ApprovalDrawer } from "@/components/approvals/approval-drawer";
 import { can } from "@/lib/can";
 import { useDemoQuery } from "@/lib/fakeApi";
-import { nextStep } from "@/lib/money";
+import { inApproval, STEP_LABEL, stepForRole, waitingOn } from "@/lib/money";
+import { BillRow } from "@/components/money/bill-row";
 import { ageOf, overridable } from "@/lib/workflow";
 import { useCurrentUser, useDemo, useNow } from "@/store";
-import type { Submission } from "@/types";
+import type { Bill, BillStep, Submission } from "@/types";
 
 export default function ApprovalsPage() {
   return (
@@ -30,6 +31,8 @@ export default function ApprovalsPage() {
 }
 
 const ALLOC = ["allocation", "reallocation"];
+type Group = "subs" | "alloc" | "writeoff";
+const groupOf = (s: Submission): Group => (ALLOC.includes(s.kind) ? "alloc" : s.kind === "writeoff" ? "writeoff" : "subs");
 
 function Body() {
   const user = useCurrentUser();
@@ -48,18 +51,21 @@ function Body() {
 
   const groups = useMemo(() => {
     const byAge = (a: Submission, b: Submission) => Date.parse(a.submittedAt ?? a.createdAt) - Date.parse(b.submittedAt ?? b.createdAt);
-    const pick = (alloc: boolean) => {
-      const mine = submissions.filter((x) => ALLOC.includes(x.kind) === alloc && x.status !== "draft");
+    const pick = (g: Group) => {
+      const mine = submissions.filter((x) => groupOf(x) === g && x.status !== "draft");
       return {
         waiting: mine.filter((x) => x.status === "pending").sort(byAge),
         overridable: user.role === "gsec" ? mine.filter(overridable) : [],
         decided: mine.filter((x) => ["approved", "rejected", "returned"].includes(x.status) && !(user.role === "gsec" && overridable(x))).slice(0, 8),
       };
     };
-    return { subs: pick(false), alloc: pick(true) };
+    return { subs: pick("subs"), alloc: pick("alloc"), writeoff: pick("writeoff") };
   }, [submissions, user.role]);
 
-  const billCount = bills.filter((b) => ["submitted", "approved"].includes(b.status) && nextStep(b, cfg) === (user.role === "finance" ? "finance_check" : user.role === "fic" ? "fic" : "leadership")).length;
+  const myStep = stepForRole(user.role);
+  const billsMine = bills.filter((b) => waitingOn(b, user.role, cfg)).sort((a, b) => (a.submittedAt ?? "").localeCompare(b.submittedAt ?? ""));
+  const billsOther = bills.filter((b) => inApproval(b) && !waitingOn(b, user.role, cfg));
+  const billCount = billsMine.length;
   const escalated = [...groups.subs.waiting, ...groups.alloc.waiting].filter((x) => ageOf(x, now, cfg.escalation)?.level === "escalated").length;
 
   if (isLoading) return <PageSkeleton />;
@@ -87,7 +93,7 @@ function Body() {
           {seesSubs && <TabsTrigger value="subs">Submissions ({count(groups.subs)})</TabsTrigger>}
           {seesSubs && <TabsTrigger value="alloc">Allocations ({count(groups.alloc)})</TabsTrigger>}
           <TabsTrigger value="bills">Bills ({billCount})</TabsTrigger>
-          {seesSubs && <TabsTrigger value="writeoffs">Write-offs</TabsTrigger>}
+          {seesSubs && <TabsTrigger value="writeoffs">Write-offs ({count(groups.writeoff)})</TabsTrigger>}
         </TabsList>
         {seesSubs && (
           <TabsContent value="subs">
@@ -100,10 +106,10 @@ function Body() {
           </TabsContent>
         )}
         <TabsContent value="bills">
-          <EmptyState icon={Receipt} title={`${billCount} bill${billCount === 1 ? "" : "s"} waiting for you`} description="Bill approvals, the finance check and the FIC step arrive in phase 4." />
+          <BillQueue mine={billsMine} other={billsOther} stepLabel={myStep} />
         </TabsContent>
         <TabsContent value="writeoffs">
-          <EmptyState icon={Package} title="No write-offs yet" description="Inventory write-off requests arrive in phase 5." />
+          <Queue g={groups.writeoff} onOpen={setItem} users={users} empty={{ icon: Package, title: "No write-offs waiting", description: "Write-off requests come from stock checks and damaged items." }} />
         </TabsContent>
       </Tabs>
       <ApprovalDrawer sub={open} onClose={() => setItem(null)} />
@@ -152,8 +158,11 @@ function Section({ title, items, hint, onOpen, users }: { title: string; items: 
   );
 }
 
-function Queue({ g, onOpen, users }: { g: { waiting: Submission[]; overridable: Submission[]; decided: Submission[] }; onOpen: (id: string) => void; users: Users }) {
-  if (g.waiting.length + g.overridable.length + g.decided.length === 0) return <EmptyState icon={Inbox} title="All clear" description="Nothing is waiting for a decision." />;
+type Empty = { icon: typeof Inbox; title: string; description: string };
+const ALL_CLEAR: Empty = { icon: Inbox, title: "All clear", description: "Nothing is waiting for a decision." };
+
+function Queue({ g, onOpen, users, empty = ALL_CLEAR }: { g: { waiting: Submission[]; overridable: Submission[]; decided: Submission[] }; onOpen: (id: string) => void; users: Users; empty?: Empty }) {
+  if (g.waiting.length + g.overridable.length + g.decided.length === 0) return <EmptyState {...empty} />;
   const p = { onOpen, users };
   return (
     <div className="space-y-6">
@@ -161,6 +170,34 @@ function Queue({ g, onOpen, users }: { g: { waiting: Submission[]; overridable: 
       <Section title="Waiting for a decision" items={g.waiting} hint="Oldest first. A reminder goes out after 48 hours; after 96 hours the item is escalated to GSec." {...p} />
       <Section title="DGSec decisions you can override" items={g.overridable} {...p} />
       <Section title="Recently decided" items={g.decided} {...p} />
+    </div>
+  );
+}
+
+function BillQueue({ mine, other, stepLabel }: { mine: Bill[]; other: Bill[]; stepLabel: BillStep | null }) {
+  const list = (title: string, items: Bill[], hint?: string) =>
+    items.length > 0 && (
+      <section className="space-y-2">
+        <h2 className="text-sm font-semibold">
+          {title} <span className="text-muted-foreground">({items.length})</span>
+        </h2>
+        {hint && <p className="text-xs text-muted-foreground">{hint}</p>}
+        <Card className="py-0">
+          <CardContent className="px-0">
+            <ul className="divide-y">
+              {items.map((b) => (
+                <BillRow key={b.id} b={b} />
+              ))}
+            </ul>
+          </CardContent>
+        </Card>
+      </section>
+    );
+  return (
+    <div className="space-y-6">
+      {mine.length === 0 && <EmptyState icon={Receipt} title="No bills waiting for you" description={stepLabel ? `Bills arrive here when they reach the ${STEP_LABEL[stepLabel]} step.` : "You don't approve bills."} />}
+      {list("Waiting for you", mine, stepLabel ? `Your step: ${STEP_LABEL[stepLabel]}. Open a bill to approve, return or reject it.` : undefined)}
+      {list("In approval elsewhere", other)}
     </div>
   );
 }

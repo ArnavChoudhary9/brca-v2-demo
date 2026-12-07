@@ -1,4 +1,4 @@
-import type { Bill, BillStep, Budget, Config, ID } from "@/types";
+import type { Bill, BillStep, Budget, Config, ID, Role } from "@/types";
 
 /** Which approval steps a bill needs, by amount (KT §4 money rules). */
 export function requiredSteps(amount: number, cfg: Config): BillStep[] {
@@ -31,4 +31,48 @@ export function budgetSummary(clubId: ID, budgets: Budget[], bills: Bill[], tenu
   const committed = mine.filter((b) => COMMITTED.includes(b.status)).reduce((s, b) => s + b.amount, 0);
   const spent = mine.filter((b) => b.status === "released").reduce((s, b) => s + b.amount, 0);
   return { allocated, committed, spent, remaining: allocated - committed - spent };
+}
+
+// ───────────────────────── Steps & who acts ─────────────────────────
+
+export const STEP_LABEL: Record<BillStep, string> = {
+  leadership: "GSec / DGSec approval",
+  finance_check: "Finance check",
+  fic: "FIC approval",
+};
+
+/** Roles that act on each approval step. (FIC can read the leadership step but not decide it.) */
+export const STEP_ROLES: Record<BillStep, Role[]> = {
+  leadership: ["gsec", "dgsec"],
+  finance_check: ["finance"],
+  fic: ["fic"],
+};
+
+/** The step this role decides, if any. */
+export function stepForRole(role: Role): BillStep | null {
+  return (Object.keys(STEP_ROLES) as BillStep[]).find((s) => STEP_ROLES[s].includes(role)) ?? null;
+}
+
+/** Bills still going through approvals (not yet ready for release). */
+export const inApproval = (b: Bill) => b.status === "submitted" || b.status === "approved";
+
+/** Is this bill waiting on a decision from `role`? */
+export function waitingOn(b: Bill, role: Role, cfg: Config): boolean {
+  const step = nextStep(b, cfg);
+  return inApproval(b) && !!step && STEP_ROLES[step].includes(role);
+}
+
+export function tierText(amount: number, cfg: Config): string {
+  return requiredSteps(amount, cfg)
+    .map((s) => ({ leadership: "GSec/DGSec", finance_check: "Finance check", fic: "FIC" })[s])
+    .join(" → ");
+}
+
+/** Release stage for a bill that's ready: who has to do what next. */
+export type ReleaseStage = "initiate" | "confirm" | "utr" | "done";
+export function releaseStage(b: Bill): ReleaseStage {
+  if (b.status === "released") return "done";
+  if (!b.release) return "initiate";
+  if (!b.release.confirmedBy) return "confirm";
+  return "utr";
 }

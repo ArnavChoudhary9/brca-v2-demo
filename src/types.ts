@@ -331,6 +331,9 @@ export interface BorrowRequest {
   returnedAt?: ISODate;
   returnCondition?: Condition;
   returnNote?: string;
+  /** Where the item lived before it was handed over; restored on return. */
+  prevPlace?: string;
+  rejectReason?: string;
 }
 
 export interface StockCheck {

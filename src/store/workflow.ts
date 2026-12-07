@@ -37,7 +37,7 @@ const ROLE_NAME: Partial<Record<Role, string>> = { gsec: "GSec", dgsec: "DGSec" 
 function org(s: DemoState): Org {
   return { clubIds: s.clubs.map((c) => c.id), hostelIds: s.hostels.map((h) => h.id), share: s.config.shareTable };
 }
-const usersWithRole = (s: DemoState, ...roles: Role[]) => s.users.filter((u) => roles.includes(u.role)).map((u) => u.id);
+export const usersWithRole = (s: DemoState, ...roles: Role[]) => s.users.filter((u) => roles.includes(u.role)).map((u) => u.id);
 const hostelName = (s: DemoState) => (id: ID) => s.hostels.find((h) => h.id === id)?.name ?? id;
 const compName = (s: DemoState) => (id: ID) => s.competitions.find((c) => c.id === id)?.name ?? id;
 const me = (s: DemoState) => s.users.find((u) => u.id === s.currentUserId);
@@ -52,7 +52,7 @@ function approversNote(s: DemoState, sub: Submission): NotifyInput {
   };
 }
 
-function newSubmission(s: DemoState, kind: Submission["kind"], title: string, clubId: ID, data: SubmissionData, submit: boolean): Submission {
+export function newSubmission(s: DemoState, kind: Submission["kind"], title: string, clubId: ID, data: SubmissionData, submit: boolean): Submission {
   const at = new Date(demoNow(s.tick)).toISOString();
   const sub: Submission = {
     id: `sub-new-${s.seq++}`,
@@ -71,7 +71,7 @@ function newSubmission(s: DemoState, kind: Submission["kind"], title: string, cl
   return s.submissions[0];
 }
 
-function markSubmitted(s: DemoState, sub: Submission, verb: string) {
+export function markSubmitted(s: DemoState, sub: Submission, verb: string) {
   const at = emit(
     s,
     { action: `submission.${verb}`, resourceType: "submission", resourceId: sub.id, summary: `${verb === "submit" ? "Submitted" : "Saved draft"}: ${sub.title}` },
@@ -251,6 +251,20 @@ function apply(s: DemoState, sub: Submission, at: string) {
           : `Approved: ${sub.title}`;
     s.snapshots.push(nextSnapshot(current(s).snapshots, out, org(s), at, reason, ACTIVE_TENURE_ID));
   }
+  // Money / inventory submissions change store state that the pure engine doesn't know about.
+  if (sub.data.kind === "budget") {
+    const { clubId, allocated } = sub.data;
+    const b = s.budgets.find((x) => x.clubId === clubId && x.tenureId === ACTIVE_TENURE_ID);
+    if (b) b.allocated = allocated;
+    else s.budgets.push({ id: `bud-${clubId}-${s.seq++}`, clubId, tenureId: ACTIVE_TENURE_ID, allocated });
+  }
+  if (sub.data.kind === "writeoff") {
+    const item = s.inventory.find((x) => x.id === (sub.data as { itemId: ID }).itemId);
+    if (item) {
+      item.status = "written_off";
+      item.history.push({ id: `ev-new-${s.seq++}`, at, byUserId: s.currentUserId, type: "write_off", note: `Written off: ${sub.data.reason}` });
+    }
+  }
   // Side-effect notifications
   if (sub.data.kind === "results") {
     const hostels = new Set(sub.data.entries.map((e) => e.hostelId));
@@ -268,6 +282,16 @@ function apply(s: DemoState, sub: Submission, at: string) {
   }
 }
 
+/** Where the submitter follows up: Admin/Finance can't open My submissions. */
+function submitterHref(s: DemoState, sub: Submission): string {
+  if (sub.data.kind === "writeoff") {
+    const admin = s.users.find((u) => u.id === sub.submittedBy)?.role === "admin";
+    return admin ? `/app/admin/inventory/${sub.data.itemId}` : "/app/inventory";
+  }
+  if (sub.data.kind === "budget") return "/app/finance/budgets";
+  return "/app/submissions";
+}
+
 export function decide(s: DemoState, id: ID, action: Exclude<DecisionAction, "override">, reason?: string) {
   const sub = s.submissions.find((x) => x.id === id);
   const user = me(s);
@@ -283,7 +307,7 @@ export function decide(s: DemoState, id: ID, action: Exclude<DecisionAction, "ov
         kind: "my_items",
         title: `${sub.title}: ${verb}`,
         body: reason ? `${ROLE_NAME[user.role]}: “${reason}”` : `${ROLE_NAME[user.role] ?? "Approver"} ${verb} your submission.`,
-        href: "/app/submissions",
+        href: submitterHref(s, sub),
       },
     ],
   );
@@ -309,7 +333,7 @@ export function override(s: DemoState, id: ID, reason: string) {
     { action: "submission.override", resourceType: "submission", resourceId: id, summary: `GSec overrode DGSec and approved: ${sub.title}`, before: "rejected", after: "approved" },
     [
       { userIds: usersWithRole(s, "dgsec"), kind: "affects_me", title: `GSec overrode your decision: ${sub.title}`, body: `“${reason}”`, href: `/app/approvals?item=${id}` },
-      { userIds: [sub.submittedBy], kind: "my_items", title: `${sub.title}: approved by GSec`, body: "GSec overrode the earlier rejection.", href: "/app/submissions" },
+      { userIds: [sub.submittedBy], kind: "my_items", title: `${sub.title}: approved by GSec`, body: "GSec overrode the earlier rejection.", href: submitterHref(s, sub) },
     ],
   );
   sub.decisions.push({ byUserId: user.id, role: "gsec", action: "override", at, reason });
