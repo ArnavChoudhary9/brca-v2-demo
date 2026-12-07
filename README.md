@@ -46,6 +46,10 @@ Push to GitHub and import the repo in Vercel (framework: Next.js, no env vars).
 | `src/lib/classes.ts`, `src/components/classes/` | Seats left, who can enrol; demo checkout dialog |
 | `src/components/tenures/` | Correction-after-Final dialog |
 | `scripts/smoke-admin.ts` | Drives flows 2, 16, 17, 19, 20 (classes, handover, corrections, integrity, account linking) |
+| `src/lib/collab.ts`, `src/store/collab.ts` | Note visibility, room access, notification kinds; note / room / preference actions (table at the top) |
+| `src/components/rooms/` | Member picker and the end-to-end encrypted badge |
+| `src/lib/demo-flows.ts` | The 20 `/demo` flows: who starts, where, and the steps |
+| `scripts/smoke-collab.ts` | Drives flows 14 and 15, checks preferences, and that every fixture notification and `/demo` link opens for its user |
 | `src/lib/comp.ts` | Public competition helpers (date windows, result rows) |
 | `src/components/shared/` | Badges, guards, markdown (react-markdown + remark-gfm), rank, empty/missing states |
 | `src/components/public/` | Competition card, standings tabs, trophy chart (recharts), filters |

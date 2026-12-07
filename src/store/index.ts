@@ -10,14 +10,15 @@ import { immer } from "zustand/middleware/immer";
 import { toast } from "sonner";
 import { createSeed, PUBLIC_USER_ID, type DemoData } from "@/mock";
 import { demoNow } from "@/lib/clock";
-import type { AuditEntry, BillApproval, Condition, Config, Holder, ID, Notification, NotificationKind, ResultEntry, Role, User } from "@/types";
+import type { AuditEntry, BillApproval, Channel, Condition, Config, Holder, ID, Notification, NotificationKind, ResultEntry, Role, User } from "@/types";
 import * as wf from "./workflow";
 import * as money from "./money";
 import * as inv from "./inventory";
 import * as adm from "./admin";
+import * as col from "./collab";
 
 /** Bump whenever fixtures change so stale localStorage is replaced. */
-export const FIXTURE_VERSION = 4;
+export const FIXTURE_VERSION = 5;
 const STORAGE_KEY = "brca-demo";
 
 export interface AuditInput {
@@ -101,6 +102,17 @@ export interface DemoState extends DemoData, Meta {
   closeTenure: (tenureId: ID) => void;
   correctResult: (compId: ID, entries: ResultEntry[], reason: string) => boolean;
   sealBlock: () => void;
+
+  // notes, rooms, notification prefs (see ./collab.ts)
+  setPref: (kind: NotificationKind, channel: Channel, on: boolean) => void;
+  saveNote: (input: col.NoteInput, id?: ID) => ID;
+  togglePin: (id: ID) => void;
+  deleteNote: (id: ID) => void;
+  openRoom: (title: string, memberIds: ID[], firstMessage: string) => ID;
+  joinRoom: (id: ID) => void;
+  addRoomMembers: (id: ID, userIds: ID[]) => void;
+  postRoomMessage: (id: ID, text: string) => void;
+  closeRoom: (id: ID, resolution: string) => void;
 }
 
 function seedState(): DemoData & Meta {
@@ -330,6 +342,28 @@ export const useDemo = create<DemoState>()(
         },
 
         sealBlock: () => set((s) => adm.sealBlock(s)),
+
+        setPref: (kind, channel, on) => set((s) => col.setPref(s, kind, channel, on)),
+        saveNote: (input, id) => {
+          let out = "";
+          set((s) => {
+            out = col.saveNote(s, input, id);
+          });
+          return out;
+        },
+        togglePin: (id) => set((s) => col.togglePin(s, id)),
+        deleteNote: (id) => set((s) => col.deleteNote(s, id)),
+        openRoom: (title, memberIds, firstMessage) => {
+          let out = "";
+          set((s) => {
+            out = col.openRoom(s, title, memberIds, firstMessage);
+          });
+          return out;
+        },
+        joinRoom: (id) => set((s) => col.joinRoom(s, id)),
+        addRoomMembers: (id, userIds) => set((s) => col.addRoomMembers(s, id, userIds)),
+        postRoomMessage: (id, text) => set((s) => col.postRoomMessage(s, id, text)),
+        closeRoom: (id, resolution) => set((s) => col.closeRoom(s, id, resolution)),
 
         addPasskey: (label) => {
           set((s) => {

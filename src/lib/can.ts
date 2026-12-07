@@ -133,6 +133,7 @@ const TABLE: Record<Role, Action[]> = {
     "collections.view",
     "approvals.view",
     "notes.use",
+    "rooms.use",
   ],
   dgsec: [...LEADERSHIP, ...DECIDERS],
   gsec: [...LEADERSHIP, ...DECIDERS, "approval.override", "tenures.manage", "correction.make"],

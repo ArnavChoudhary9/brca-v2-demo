@@ -1,0 +1,198 @@
+// The 20 demo flows (KT §6) for the /demo page. "Start" sets the role and opens step 1.
+// Kept as data so the smoke script can check that every start link opens for its user.
+
+import type { ID } from "@/types";
+
+export interface DemoFlow {
+  no: number;
+  title: string;
+  area: "Public" | "Competitions" | "Money" | "Inventory" | "Collaboration" | "Admin & tenures" | "Account";
+  /** Role names in the order you switch through them. */
+  roles: string[];
+  startUserId: ID;
+  startHref: string;
+  steps: string[];
+}
+
+export const DEMO_FLOWS: DemoFlow[] = [
+  {
+    no: 1,
+    title: "Visitor checks standings",
+    area: "Public",
+    roles: ["Public"],
+    startUserId: "u-public",
+    startHref: "/",
+    steps: ["Home: see the Trophy top 5 and Live now", "Standings: overall table with shared ranks and snapshot hash", "Pick a club tab, then a competition", "Open the Calendar"],
+  },
+  {
+    no: 2,
+    title: "Parent pays for a class",
+    area: "Account",
+    roles: ["Public", "Guest (Meera Kapoor)"],
+    startUserId: "u-public",
+    startHref: "/login",
+    steps: ["Continue with Google → pick Meera Kapoor", "Classes → Guitar basics → Enrol", "Pay in the demo checkout (UPI or card)", "Success page with receipt ID", "My profile shows the enrolment"],
+  },
+  {
+    no: 3,
+    title: "Guest downloads competition data",
+    area: "Public",
+    roles: ["Public", "Guest"],
+    startUserId: "u-public",
+    startHref: "/competitions/c-solo-vocals",
+    steps: ["As Public, the CSV button says “Sign in to download”", "Switch to a guest (role menu) and download the results CSV"],
+  },
+  {
+    no: 4,
+    title: "Secretary creates a competition",
+    area: "Competitions",
+    roles: ["Music secy (Arjun)", "GSec (Aditya)"],
+    startUserId: "u-music",
+    startHref: "/app/competitions/new",
+    steps: ["Fill the form and Submit for approval", "Switch to GSec → Approvals → open it → Approve", "The competition appears on the public Calendar"],
+  },
+  {
+    no: 5,
+    title: "Secretary enters results",
+    area: "Competitions",
+    roles: ["Music secy", "GSec", "Hostel secy (Kabir)"],
+    startUserId: "u-music",
+    startHref: "/app/competitions/c-instrumental/results",
+    steps: ["Enter positions for Instrumental Solo and watch the standings preview", "Submit → switch to GSec → Approvals shows the diff and impact → Approve", "Standings get a new snapshot hash", "Switch to Kabir (Kumaon): a notification is waiting"],
+  },
+  {
+    no: 6,
+    title: "Cancel a competition and reallocate",
+    area: "Competitions",
+    roles: ["Quizzing secy (Siddharth)", "GSec"],
+    startUserId: "u-quizzing",
+    startHref: "/app/competitions/c-mela-quiz/cancel",
+    steps: ["Give a reason; the system proposes a proportional split", "Edit the split if you like; it must total 100 → Submit", "Switch to GSec → Approvals → Allocations → Approve", "Quizzing still sums to 100; standings recompute"],
+  },
+  {
+    no: 7,
+    title: "DGSec rejects, GSec overrides",
+    area: "Competitions",
+    roles: ["DGSec (Priya)", "GSec"],
+    startUserId: "u-gsec",
+    startHref: "/app/approvals?item=sub-duet-edit",
+    steps: ["Priya (DGSec) already rejected the Duet Dance edit", "As GSec, open it and choose Override with a reason", "Badge “Overridden by GSec”; Priya gets a notification"],
+  },
+  {
+    no: 8,
+    title: "₹18,000 bill to a vendor",
+    area: "Money",
+    roles: ["Music secy", "GSec", "Finance A (Neha)", "Finance B (Rajesh)"],
+    startUserId: "u-music",
+    startHref: "/app/bills/new",
+    steps: ["“Fill a demo example” → ₹18,000 vendor bill → Submit", "GSec approves in Approvals → Bills", "Finance does the check, then Finance A initiates the release", "Finance B confirms and enters the UTR → Released; budget “spent” updates"],
+  },
+  {
+    no: 9,
+    title: "₹3,200 reimbursement",
+    area: "Money",
+    roles: ["Music secy", "DGSec", "Finance"],
+    startUserId: "u-music",
+    startHref: "/app/bills/new",
+    steps: ["“Fill a demo example” → ₹3,200 reimbursement with receipt → Submit", "DGSec approves (tier 1 needs only GSec or DGSec)", "Finance releases it to the secretary"],
+  },
+  {
+    no: 10,
+    title: "₹40,000 bill reaches FIC",
+    area: "Money",
+    roles: ["Music secy", "GSec", "Finance", "FIC", "Finance"],
+    startUserId: "u-music",
+    startHref: "/app/bills/new",
+    steps: ["“Fill a demo example” → ₹40,000 bill → Submit", "GSec approves, Finance checks", "FIC (Prof. Verma) gives the final sign-off", "Finance releases it"],
+  },
+  {
+    no: 11,
+    title: "Two-person rule blocks Finance A",
+    area: "Money",
+    roles: ["Finance A (Neha)"],
+    startUserId: "u-fin-a",
+    startHref: "/app/finance/release/bill-12",
+    steps: ["Neha initiated this release herself", "Press Confirm: it is refused and the attempt is audited", "“Switch to the other Finance officer” to confirm properly"],
+  },
+  {
+    no: 12,
+    title: "Borrow the Yamaha keyboard",
+    area: "Inventory",
+    roles: ["Hostel secy (Ananya, Girnar)", "Music secy"],
+    startUserId: "u-hostel-girnar",
+    startHref: "/app/inventory?tab=browse",
+    steps: ["Search “Yamaha” → Request to borrow", "Switch to the Music secy → Requests in → Approve → Hand over (Good)", "Later: Record return (Fair, with a note)", "The item's history shows every step"],
+  },
+  {
+    no: 13,
+    title: "Stock check → write-off",
+    area: "Inventory",
+    roles: ["Admin (Vikram)", "GSec"],
+    startUserId: "u-admin-b",
+    startHref: "/app/admin/inventory?tab=check",
+    steps: ["Start a semester stock check and tick items off", "Mark one item Missing → Complete", "Open the item → Request write-off", "GSec approves in Approvals → Write-offs"],
+  },
+  {
+    no: 14,
+    title: "Issue room",
+    area: "Collaboration",
+    roles: ["Dance secy (Sneha)", "GSec"],
+    startUserId: "u-dance",
+    startHref: "/app/rooms",
+    steps: ["Open a room “Venue clash for Dance comp”, add GSec and an Admin", "Post a message (🔒 end-to-end encrypted)", "Switch to GSec → the room → Close with a resolution", "The room is now read-only"],
+  },
+  {
+    no: 15,
+    title: "GSec shares a note",
+    area: "Collaboration",
+    roles: ["GSec", "Any club secy"],
+    startUserId: "u-gsec",
+    startHref: "/app/notes",
+    steps: ["New note → write a meeting note in Markdown", "Sharing → “All club secretaries” → Save", "Switch to any club secretary: notification + the note under Shared"],
+  },
+  {
+    no: 16,
+    title: "New tenure and handover",
+    area: "Admin & tenures",
+    roles: ["GSec"],
+    startUserId: "u-gsec",
+    startHref: "/app/tenures",
+    steps: ["Set up 2027–28 (copies this year's allocation as a draft)", "Handover wizard: review open items → name successors", "Close 2026–27: old role assignments show “ended”"],
+  },
+  {
+    no: 17,
+    title: "Correction after Final",
+    area: "Admin & tenures",
+    roles: ["GSec"],
+    startUserId: "u-gsec",
+    startHref: "/app/tenures",
+    steps: ["Corrections → pick a final competition", "Change a score, give a reason (10+ characters)", "New results version, new snapshot hash and an audit entry"],
+  },
+  {
+    no: 18,
+    title: "48 h reminder and 96 h escalation",
+    area: "Competitions",
+    roles: ["GSec"],
+    startUserId: "u-gsec",
+    startHref: "/app/approvals",
+    steps: ["Rangoli results show “Reminder sent (48 h)”", "PFC allocation shows “Escalated to GSec (96 h)”"],
+  },
+  {
+    no: 19,
+    title: "Audit entry → block → Verify",
+    area: "Admin & tenures",
+    roles: ["Admin (Sunita)"],
+    startUserId: "u-admin-a",
+    startHref: "/app/admin/audit",
+    steps: ["Pick an audit entry and follow its block link", "/integrity highlights the block in the chain", "Press Verify ✓: every Merkle root and hash is recomputed"],
+  },
+  {
+    no: 20,
+    title: "Link Google and set up a passkey",
+    area: "Account",
+    roles: ["Member (Rohan)"],
+    startUserId: "u-member",
+    startHref: "/me",
+    steps: ["Linked logins → Link Google", "Security → Set up passkey → success"],
+  },
+];

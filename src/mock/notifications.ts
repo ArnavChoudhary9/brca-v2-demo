@@ -2,6 +2,7 @@ import type { Notification, NotificationKind, NotificationPrefs, User } from "@/
 import { DEMO_NOW_MS, HOUR } from "@/lib/clock";
 import { seededRandom } from "@/lib/hash";
 import { users } from "./users";
+import { rooms } from "./collab";
 
 type T = [kind: NotificationKind, title: string, body: string, href?: string];
 
@@ -143,7 +144,15 @@ function poolFor(u: User): T[] {
 
 export const notifications: Notification[] = users.flatMap((u) => {
   const rnd = seededRandom(`notif-${u.id}`);
-  const pool = poolFor(u).slice(0, 20);
+  // Room links only go to people who can open that room (members, or leadership who can join).
+  const pool = poolFor(u)
+    .filter(([, , , href]) => {
+      const roomId = href?.match(/^\/app\/rooms\/(room-[\w-]+)/)?.[1];
+      if (!roomId) return true;
+      const room = rooms.find((r) => r.id === roomId);
+      return !!room && (room.memberIds.includes(u.id) || ["gsec", "dgsec", "fic"].includes(u.role));
+    })
+    .slice(0, 20);
   let t = DEMO_NOW_MS - 20 * 60_000;
   return pool.map(([kind, title, body, href], i) => {
     t -= Math.floor((1 + rnd() * 14) * HOUR);

@@ -7,7 +7,7 @@
     "build": "next build",
     "start": "next start",
     "lint": "eslint",
-    "smoke": "tsx scripts/smoke.ts && tsx scripts/smoke-workflow.ts && tsx scripts/smoke-money.ts && tsx scripts/smoke-admin.ts"
+    "smoke": "tsx scripts/smoke.ts && tsx scripts/smoke-workflow.ts && tsx scripts/smoke-money.ts && tsx scripts/smoke-admin.ts && tsx scripts/smoke-collab.ts"
   },
   "dependencies": {
     "@tanstack/react-query": "^5.108.6",
